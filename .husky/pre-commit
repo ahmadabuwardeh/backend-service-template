@@ -1,0 +1,3 @@
+# Fast gate — runs on every commit, so it must stay in seconds.
+# The full proof (lint, unit, e2e, bdd coverage, skill sync) runs once per push.
+npx tsc --noEmit

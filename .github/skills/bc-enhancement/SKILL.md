@@ -1,0 +1,528 @@
+---
+name: bc-enhancement
+description: >
+  Use this skill when implementing a change, enhancement, or PR feedback fix to an
+  already-built Bounded Context. Trigger phrases: "change how X works", "update the
+  behaviour of", "the requirement changed", "PR feedback", "fix the logic in",
+  "enhance this feature", "the flow changed", "rework", "update to now do".
+  Do NOT use bc-refinement for this — bc-refinement updates skill docs only.
+  This skill operates on live source code with ghost-behavior detection.
+context: fork
+---
+
+# BC Enhancement — Implementing Changes to a Built BC
+
+---
+
+## Overview
+
+This skill is used when a behavioural change must be applied to a BC that is already
+implemented in code. Its primary guard is **ghost behavior detection** — the systematic
+discovery and elimination of old code paths that contradict the updated design.
+
+**The incident this skill prevents:**
+
+> A feature was built, the design changed, the AI added the new behaviour correctly,
+> but old behaviour survived undetected because the AI only reviewed the changed lines
+> — not the entire BC. Both old and new behaviour ran simultaneously.
+
+**Input:** A description of what needs to change and which BC is affected.  
+**Output:** Source code that fully reflects the new behaviour, with old behaviour fully removed.
+
+**Golden rule: zero ghost behavior tolerance.** Before closing the task, every code path
+that implemented the old behaviour must be provably gone — deleted, replaced, or
+explicitly blocked by the new logic.
+
+---
+
+## Phase 0 — Full State Read (Non-Negotiable)
+
+Before writing a single line of code:
+
+### 0-pre. Confirm the target BC (routing gate)
+
+The change description may not name a BC, or may name the wrong one. Resolve it
+before reading anything in depth:
+
+1. Read the BC skill table in `CLAUDE.md` and the **TL;DR block** of each
+   plausible BC's `SKILL.md`.
+2. State the resolution and confirm it: *"This change belongs to the `<bc>` BC,
+   because `<ownership reason>` — proceeding on that basis unless you say
+   otherwise."*
+3. **If the change maps to no existing BC**, stop — this is `bc-bootstrap`
+   territory (or `bc-decompose` if it arrived as part of a larger document), not
+   an enhancement to force into the nearest folder.
+4. **If the change genuinely spans two BCs**, split it: one enhancement task per
+   BC, each owning only its side of the seam, with the interaction crossing a
+   port/event named explicitly. Never implement BC A's rules inside BC B because
+   the session happened to start there.
+
+### 0a. Read the skill truth
+
+Read **every file** in `.github/skills/<bc-name>/`:
+- `SKILL.md` — the canonical description of what this BC should do
+- `domain-model.md` — aggregates, entities, enums, DB tables
+- `bdd-scenarios.md` — acceptance scenarios that define correct behaviour
+- All `*-acl.md` files
+- The latest report in `reviews/`, if the folder exists — list every finding still
+  marked `Open` that intersects the change, and ask the user whether any should be
+  fixed inline with this task. A finding fixed here gets its status line updated to
+  `Fixed in <ref>` in the same task.
+
+For a **large** skill folder, `SKILL.md` and `bdd-scenarios.md` are always read in
+full — they carry the rules and the behaviour contract. Companion files (`*-acl.md`,
+per-flow docs) may be triaged via the SKILL.md TL;DR block and the Phase 0b grep:
+read in full the ones the change touches; skim the rest. When in doubt, read it —
+a skipped file is exactly where ghosts hide.
+
+### 0b. Identify affected BC source files
+
+From the change description, extract the key domain terms, method names, and type names
+that are directly involved in or adjacent to the change. Grep for those identifiers
+across `src/<bc-name>/` to find every file that comes under the influence of this change:
+
+```bash
+grep -rn "TermA\|methodName\|TypeName" src/<bc-name>/
+```
+
+Read only the files surfaced by the results. Repeat with additional terms if the initial
+results reveal new names worth tracing.
+
+### 0c. State what you read
+
+After Phase 0, output a confirmation:
+
+```
+Phase 0 complete. Read:
+  Skill files: [list]
+  Grep commands run: [each command and its match count]
+  Source files read: [every file surfaced — not a summary]
+```
+
+**Do not proceed to Phase 1 until this is complete.**
+
+---
+
+## Phase 1 — Ghost Behavior Audit
+
+Compare what the code **currently does** against what the SKILL.md says it **should do**.
+
+Produce a **Ghost Behavior Report**:
+
+```
+## Ghost Behavior Report
+
+### Confirmed current behavior (matches skill)
+- [file:line] Description of what this code does and why it is correct
+
+### Ghost behaviors (code that contradicts the skill)
+- [file:line] What this code currently does
+  Contradicts: [skill rule or lifecycle step it violates]
+  Must: DELETE | REPLACE | BLOCK
+
+### Dead code (no longer called by any flow)
+- [file:line] Method/block that exists but is no longer reachable after the change
+  Action: DELETE
+
+### Missing behaviors (skill says it should happen, code doesn't do it)
+- [description] What the skill requires that has no implementation
+  Action: ADD in [file]
+```
+
+Present this report to the user before proceeding. **Do not modify any files yet.**
+
+---
+
+## Phase 2 — Change Analysis
+
+Describe the enhancement in structured terms:
+
+```
+## Change Summary
+
+### What triggered this change
+[One sentence — requirement change, PR feedback, design decision, etc.]
+
+### New behaviour (being introduced)
+[Numbered list of what the code should do after the change]
+```
+
+### Phase 2a — Consequence Interview (mandatory)
+
+Before identifying ripple effects yourself, **ask the user explicit consequence questions**
+based on the new behaviour. The AI cannot always know which old behaviours should survive
+and which should be replaced — only the user knows the full business intent.
+
+For every significant new behaviour introduced, ask the corresponding "does the old way
+still apply?" question. Ask all questions at once as a numbered list — do not ask one at
+a time.
+
+**Question template:**
+
+```
+Before I plan the implementation, I need to confirm how the new behaviour affects
+existing flows. Please answer each question:
+
+1. Now that [new behaviour X] exists, should [old behaviour Y] still happen, or is [X]
+   its replacement?
+
+2. Now that [new endpoint / flow Z] handles [outcome], should any existing code path
+   that previously produced the same outcome be removed?
+
+3. [Any other "does this survive?" question for each old flow touched by the change]
+```
+
+**Example (the class of incident that prompted this skill):**
+
+> New behaviour: a `close` endpoint is added to an approval workflow that creates
+> `AccessGrant` records for all approved items at close time.
+>
+> Consequence question the AI must ask:
+> *"Now that the close endpoint creates AccessGrants, should individual item
+> approval still create an AccessGrant immediately, or is that behaviour fully
+> replaced by the close endpoint?"*
+>
+> Without asking this, the AI would add the close endpoint correctly but leave the
+> per-item creation in place — producing ghost behavior where both paths run.
+
+**Do not proceed to Phase 2b until the user has answered all consequence questions.**
+
+### Phase 2b — Ripple Effect Analysis
+
+Using the user's answers from Phase 2a, produce:
+
+```
+### Old behaviour confirmed REMOVED (user confirmed)
+- [behaviour] in [file] — will be deleted
+
+### Old behaviour confirmed SURVIVING (user confirmed)
+- [behaviour] in [file] — will NOT be touched
+
+### Additional ripple effects
+- [Every other file/method that must change as a consequence]
+```
+
+If the ripple scope is larger than the user expected, flag it before proceeding:
+
+```
+⚠️ This change has wider scope than the initial request.
+In addition to [requested change], implementing this correctly also requires:
+  - [ripple effect 1]
+  - [ripple effect 2]
+
+Proceed with full scope? [yes / no — or describe narrower scope]
+```
+
+---
+
+## Phase 3 — Skill File Sync
+
+Update the skill files to reflect the new behaviour **before writing any source code**.
+The updated skill becomes the specification the implementation must match.
+
+Files that commonly need updates:
+
+| Changed | Update |
+|---|---|
+| A new endpoint added or removed | `SKILL.md` → API Endpoints table; `bdd-scenarios.md` → add scenario(s) for the new endpoint |
+| A lifecycle step changed | `SKILL.md` → lifecycle section; `bdd-scenarios.md` → affected scenario |
+| A business rule changed | `SKILL.md` → Core Business Rules (renumber if needed); `bdd-scenarios.md` → affected scenario |
+| A new DB column or table | `domain-model.md` → ORM model section; the schema doc (`docs/schema/*.dbml`, if the project keeps one) → affected table block |
+| An aggregate field added/removed | `domain-model.md` → aggregate block; `bdd-scenarios.md` → any scenario that creates or reads this aggregate must assert the new field |
+| A request/response field added/removed | `bdd-scenarios.md` → update `When` steps that supply the field and `Then` steps that assert what is stored or returned |
+| An external API call moved or added | relevant `*-acl.md` |
+| A port method added/removed | `domain-model.md` → port interface block |
+
+### Skill files are specs, not changelogs
+
+Every skill file (`SKILL.md`, `domain-model.md`, `bdd-scenarios.md`, `*-acl.md`) describes the
+BC's **current** behaviour. A future reader — human or AI — has no memory of what the design
+used to be, and Phase 0 of this very skill treats these files as ground truth for "what the code
+does now." Writing them as a diff against the old design corrupts that ground truth and teaches
+the same bad habit forward into the next enhancement.
+
+**Do not:**
+- Narrate the transition: "previously X", "used to be Y", "no longer Z", "the old
+  `items[]` shape", "before this change". If a reader needs that history, it's in
+  `git log` and the PR description — do not duplicate it into a file that's supposed to be
+  timeless.
+- Write a scenario or rule whose entire content is an absence: "the response has no `locale`
+  field", "there is no root-level `X`". An absence proves nothing about what to do — it's a
+  leftover from diffing old-spec against new-spec in your head instead of describing the new
+  spec on its own terms. If X is gone, delete every scenario about X and write scenarios only
+  for what replaces it.
+- Add a rule to a "Core Business Rules" list that only exists to announce a removal (e.g. "field
+  Y was removed"). If the removal leaves behind a genuine current fact (e.g. "discount lives in
+  `lines[].fees`"), write *that* fact as the rule — the removal is implied by its absence from
+  the rest of the document and doesn't need its own line.
+
+**Do:**
+- State where the data/behaviour lives now, in positive terms, and stop there.
+- Keep a negative statement only when the absence is itself a permanent, load-bearing invariant
+  a reader would otherwise get wrong — e.g. "an aggregate's `metadata` is an immutable
+  snapshot, so rows created under an older shape permanently lack the newer fields" is a
+  standing architectural fact, not a diff note, because it stays true indefinitely and explains
+  defensive code a reader might otherwise assume is dead.
+- Apply this to source-code comments too, not just skill files — the same rot applies to a
+  comment that says "X is no longer a flattened array" in the implementation.
+
+**Litmus test:** could someone who has never seen the old design understand and act on this
+sentence on its own? If it only makes sense by contrast to something that no longer exists,
+rewrite it in terms of current behaviour only.
+
+**Exception — this does not apply to test files.** A unit test asserting
+`expect(x).not.toHaveProperty('y')` is a regression guard, not documentation; asserting an
+absence there is normal test design.
+
+If the skill files are already correct (the enhancement was driven by a skill update done
+separately), state that explicitly:
+
+```
+Skill files: already up to date — this change implements the design already documented.
+```
+
+**Do not proceed to Phase 4 until skill files match the new design.**
+
+---
+
+## Phase 4 — Implementation Plan
+
+Produce an ordered file-by-file plan. For each file:
+
+```
+[filename]
+  DELETE: [method/block — reason]
+  MODIFY: [method/block — what changes]
+  ADD:    [method/block — what it does]
+```
+
+Include every file that will change — controllers, services, repositories, ports, DTOs.
+
+Use `exit_plan_mode` to present the plan and wait for explicit approval before executing.
+
+---
+
+## Phase 5 — Execution (Whole-File Awareness)
+
+Apply changes according to the approved plan.
+
+### The editing rule
+
+For every file you open to make a change:
+1. Read the method(s) you plan to change and their immediate callers
+2. After editing, grep for any identifiers you renamed or deleted to surface stale references:
+   ```bash
+   grep -rn "oldMethodName\|RenamedType" src/<bc-name>/
+   ```
+3. Fix any stale references in the same edit session — do not defer
+
+### Execution order
+
+Make changes in this order to avoid broken intermediate states:
+
+1. **Domain ports** — add/remove port methods first so services compile against the correct interface
+2. **Domain aggregates/entities** — update fields, enums, status transitions
+3. **Application services** — update business logic; remove calls to deleted port methods; add calls to new ones
+4. **Infrastructure repositories** — add/remove repository methods to match updated ports
+5. **Infrastructure ACL adapters** — update if external API interaction changed
+6. **Presentation controllers** — update to call updated service methods; remove calls to deleted methods
+7. **DTOs** — add/remove/rename fields to match updated contracts
+8. **Tests** — update existing tests first (remove assertions for old behaviour), then add new ones
+
+### No orphan code rule
+
+When you delete a method from a service, immediately check:
+- Does any controller still call it? → delete or update the controller call
+- Does it still appear in any test mock? → remove from mock
+
+When you add a method to a service, immediately check:
+- Does the port interface declare it? → add if missing
+- Does at least one controller call it? → add call if missing
+- Does the test file mock it? → add to mock
+
+---
+
+## Phase 6 — Ghost Behavior Sweep
+
+After all changes are applied, perform an explicit sweep before reporting completion.
+
+### 5a. Keyword grep for old patterns
+
+For each old behaviour that was removed, grep for characteristic identifiers:
+
+```bash
+# Example: if the old flow called approveItem to create AccessGrants
+grep -rn "createAccessGrant\|AccessGrantRepository.*save\|access_grants.*INSERT" src/<bc-name>/
+
+# Example: if an old method name was removed
+grep -rn "oldMethodName" src/<bc-name>/
+```
+
+Document each grep command run and its result.
+
+### 5b. Import audit
+
+Check that no file still imports a class, method, or module that was deleted:
+
+```bash
+grep -rn "DeletedClassName\|removed-module" src/<bc-name>/
+```
+
+### 5b-2. Skill-doc changelog-language sweep
+
+This is a **semantic** check ("does this sentence require knowledge of the old design to parse?"),
+not a syntactic one — a keyword grep can only ever catch phrasings someone has already thought to
+list. English has unbounded ways to write "this used to be different" ("was X before Y",
+"formerly", "originally X, now Y", "superseded", "migrated from", "changed from X to Y", and any
+future variant no one has hit yet). Treat the grep below as a fast pre-filter for the laziest,
+most common phrasings — **finding 0 matches is not evidence the sweep is clean.**
+
+```bash
+grep -rniE "previously|no longer|used to|the old |was removed|there is no|has no |not present|no root-level|no top-level|was .+ before|formerly|superseded|migrated from" .github/skills/<bc-name>/ src/<bc-name>/
+```
+
+The check that actually matters: **re-read every line you added or changed** in the skill files
+(and any code comments you wrote) against the litmus test from Phase 3 — could someone who never
+saw the old design understand this sentence on its own? Do this as an explicit pass over the diff
+(`git diff` the skill files), not from memory of what you think you wrote. Every hit — from the
+grep or from the re-read — must be either fixed (rewritten as a positive, current-state statement)
+or justified as a permanent architectural invariant (not a transitional migration note). Do not
+report the sweep CLEAR on the strength of the grep alone. This check does not apply to
+`*.spec.ts` files.
+
+### 5c. Test file audit
+
+Read every `*.spec.ts` file in the BC. Confirm:
+- No test still mocks a method that no longer exists on the service
+- No test asserts old behaviour (e.g., "should create AccessGrant on approve")
+- Every new behaviour has at least one test covering it
+
+### 5d. Sweep report
+
+Output a sweep report:
+
+```
+## Ghost Behavior Sweep
+
+Grep commands run:
+  grep -rn "..." → 0 results ✓
+  grep -rn "..." → 0 results ✓
+
+Import audit: ✓ / ✗ [list any remaining imports to fix]
+
+Test audit:
+  Files reviewed: [list]
+  Removed stale mocks: [list]
+  Removed stale assertions: [list]
+  New tests covering new behaviour: [list]
+
+Ghost behavior status: CLEAR ✓ / FOUND ✗
+```
+
+If the sweep finds ghost behavior, fix it before reporting the task complete. Do not
+report CLEAR until a re-run of the grep confirms zero results.
+
+---
+
+## Phase 7 — Close Report
+
+Before writing the report, run the **diff-cleanup pass**
+(`.github/skills/diff-cleanup/SKILL.md`) over the session's changes — debug
+leftovers, narrative comments and churn out; why-comments stay; behaviour-neutral.
+Then propose a commit message but do **not** commit, rebase, or push — git actions
+require the developer's explicit approval (`CLAUDE.md` § Change Hygiene & Git
+Safety).
+
+End every enhancement session with:
+
+```
+## Enhancement Complete — [bc-name] BC
+
+### Change implemented
+[One sentence describing what changed]
+
+### Files modified
+- [file] — [what changed]
+
+### Ghost behaviors eliminated
+- [old behaviour] in [file:line] — DELETED
+
+### New tests added
+- [test name] in [file]
+
+### Skill files updated
+- [file] — [what changed] / Already up to date
+
+### Open items
+- [anything deferred or blocked — none if clean]
+```
+
+---
+
+## Bugfix Mode (production incidents)
+
+Production bugs are the moment methodology gets skipped "just this once" — and the
+moment ghost behaviour is most often born. For a bug fix, this skill runs in a
+compressed form, but two steps are never dropped:
+
+1. **Spec first, even under pressure.** Before touching the fix, correct or add the
+   BDD scenario that the bug violates. Usually one scenario; if the existing
+   scenario already describes the correct behaviour, the bug is a code drift and the
+   scenario needs no change — say so explicitly.
+2. **Failing test before the fix.** Derive a test from that scenario, watch it fail
+   for the bug's reason, then fix until it passes. The failing test is the proof the
+   bug is understood; a fix without one is a guess that happened to work.
+
+Then, compressed: Phase 2a consequence questions only if the fix changes behaviour
+beyond the bug itself; Phase 6 ghost sweep scoped to the identifiers the fix
+touched; skill-file sync per Phase 3 (often nothing to change beyond the scenario
+from step 1). For a genuine emergency where even this is too slow, the minimum
+irreducible core is step 2 — and steps 1 and the sync happen **the same day**, as
+their own task, not "later".
+
+---
+
+## Standing Rules
+
+### Never partial-implement
+
+If the change requires removing old behaviour and adding new behaviour, both must happen
+in the same session. Leaving old behaviour in place "for now" is not acceptable — it
+creates the exact ghost behavior problem this skill exists to prevent.
+
+### Tests must reflect the new reality
+
+A test that mocks a deleted method will fail at runtime even if it compiles. A test that
+asserts the old behaviour passing is a false green. Both must be fixed.
+
+### Scope creep is a two-way risk
+
+Under-scope (missing a ripple effect) causes ghost behavior.
+Over-scope (touching unrelated code) risks regressions.
+When in doubt about whether something is in scope, ask — don't assume.
+
+### Change hygiene & git safety
+
+Format only your own changes (`npm run format:changed`, never repo-wide inside a
+task), keep out-of-scope files out of the diff, and take no git action — commit,
+rebase, merge, push, branch sync — without the developer's explicit approval for
+that action. Full rules: `CLAUDE.md` § Change Hygiene & Git Safety.
+
+### If the skill and the code disagree before the change starts
+
+The skill file is the truth. If Phase 0 reveals that the current code was already
+drifting from the skill (before this enhancement), flag it in the Ghost Behavior Report
+and get a decision from the user: fix the drift now (inline with this task) or log it
+as a separate task. Do not silently build on top of drifted code.
+
+---
+
+## Relationship to Other Skills
+
+| Skill | When to use |
+|---|---|
+| `bc-bootstrap` | The BC does not exist yet — creating skill folder and code from scratch |
+| `bc-refinement` | Designing or updating the SKILL documentation files — no source code changes |
+| `bc-enhancement` | Implementing a behaviour change in already-written source code |
+| `bc-review` | Read-only audit: spec weaknesses, then verification of each finding in code |
+| `bc-refinement` then `bc-enhancement` | When the design itself needs to change AND then be implemented — run refinement first to lock the new skill, then enhancement to implement it |

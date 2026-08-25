@@ -1,0 +1,7 @@
+# Full proof — once per push, not per commit, so committing stays cheap and
+# nobody is tempted into --no-verify culture.
+npx eslint "src/**/*.ts" "test/**/*.ts" &&
+npm test &&
+npm run test:e2e &&
+npm run check:bdd -- --strict &&
+bash scripts/check-skill-sync.sh

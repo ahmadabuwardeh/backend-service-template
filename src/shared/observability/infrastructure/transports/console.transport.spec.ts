@@ -1,0 +1,82 @@
+import { ConsoleLogger } from '@nestjs/common';
+
+import { ConsoleTransport } from './console.transport';
+import { LogEntry } from '../../domain/value-objects/log-entry.interface';
+import { LogLevel } from '../../domain/value-objects/log-level.enum';
+
+const entry = (overrides: Partial<LogEntry> = {}): LogEntry => ({
+  level: LogLevel.LOG,
+  message: 'message',
+  timestamp: new Date('2026-01-01T00:00:00.000Z'),
+  ...overrides,
+});
+
+describe('ConsoleTransport', () => {
+  let transport: ConsoleTransport;
+  let logSpy: jest.SpyInstance;
+  let errorSpy: jest.SpyInstance;
+  let warnSpy: jest.SpyInstance;
+  let debugSpy: jest.SpyInstance;
+  let verboseSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    transport = new ConsoleTransport();
+    logSpy = jest.spyOn(ConsoleLogger.prototype, 'log').mockImplementation(() => undefined);
+    errorSpy = jest.spyOn(ConsoleLogger.prototype, 'error').mockImplementation(() => undefined);
+    warnSpy = jest.spyOn(ConsoleLogger.prototype, 'warn').mockImplementation(() => undefined);
+    debugSpy = jest.spyOn(ConsoleLogger.prototype, 'debug').mockImplementation(() => undefined);
+    verboseSpy = jest.spyOn(ConsoleLogger.prototype, 'verbose').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('send should write through the log channel when the level is LOG', () => {
+    // Act
+    transport.send(entry());
+
+    // Assert
+    expect(logSpy).toHaveBeenCalledWith('message', undefined);
+  });
+
+  it('send should write through the error channel when the level is ERROR', () => {
+    // Act
+    transport.send(entry({ level: LogLevel.ERROR, stack: 'stack', context: 'Ctx' }));
+
+    // Assert
+    expect(errorSpy).toHaveBeenCalledWith('message', 'stack', 'Ctx');
+  });
+
+  it('send should write through the warn channel when the level is WARN', () => {
+    // Act
+    transport.send(entry({ level: LogLevel.WARN }));
+
+    // Assert
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('send should write through the debug channel when the level is DEBUG', () => {
+    // Act
+    transport.send(entry({ level: LogLevel.DEBUG }));
+
+    // Assert
+    expect(debugSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('send should write through the verbose channel when the level is VERBOSE', () => {
+    // Act
+    transport.send(entry({ level: LogLevel.VERBOSE }));
+
+    // Assert
+    expect(verboseSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('send should append serialised meta to the message when meta is present', () => {
+    // Act
+    transport.send(entry({ meta: { requestId: 'r-1' } }));
+
+    // Assert
+    expect(logSpy).toHaveBeenCalledWith('message {"requestId":"r-1"}', undefined);
+  });
+});

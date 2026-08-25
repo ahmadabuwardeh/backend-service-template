@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables — never commit real secrets
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test coverage
+coverage/
+
+# IDE
+.idea/
+.vscode/
+
+# MacOS
+.DS_Store
+
+# TypeScript incremental build
+*.tsbuildinfo
+
+# Local-only scratch docs (handoff notes, personal working files) — never committed
+.local/
