@@ -12,9 +12,9 @@
 #   scripts/check-skill-sync.sh [<base-ref>]
 #
 # The branch is compared from its merge-base with the base ref: an explicit argument,
-# else $BASE_REF, else `base-ref` in .github/methodology.conf (default origin/main).
+# else $BASE_REF, else `base-ref` in .claude/methodology.conf (default origin/main).
 #
-# What counts as "the specification changed": any file in .github/skills/<area>/
+# What counts as "the specification changed": any file in .claude/skills/<area>/
 # EXCEPT reviews/, agent-decisions.md and bc-brief.md. A saved review report, a
 # decision-log entry or the frozen intake brief does not describe current behaviour,
 # so it cannot stand in for a spec update.
@@ -33,9 +33,9 @@
 # Two ways of knowing which feature area owns a file:
 #
 #   1. Convention (default) — code in src/<area>/** belongs to the area whose skill
-#      folder is .github/skills/<area>/. This is how the template is laid out.
+#      folder is .claude/skills/<area>/. This is how the template is laid out.
 #   2. Map file (existing codebases) — a project whose code is NOT organised by
-#      feature area declares ownership in .github/skill-map.conf instead:
+#      feature area declares ownership in .claude/skill-map.conf instead:
 #
 #        # <area> = <path prefix>        (one per line; many lines per area is fine)
 #        orders = src/controllers/orders/
@@ -45,7 +45,7 @@
 #                                                  the code — read by check:bdd only)
 #
 #      When the map file exists, mapped prefixes are enforced against
-#      .github/skills/<area>/, the convention still applies to any src/<area>/ that
+#      .claude/skills/<area>/, the convention still applies to any src/<area>/ that
 #      has a skill folder (so bootstrapped areas need no map entry), and unmapped
 #      src/ children are left alone (legacy technical folders are adopted area by
 #      area, not all at once). See docs/adopting-in-existing-project.md.
@@ -62,7 +62,7 @@ if [ "$status" -eq 2 ]; then
   exit 0
 elif [ "$status" -ne 0 ]; then
   echo "check-skill-sync: base ref '$BASE_REF_RESOLVED' (from $BASE_REF_SOURCE) not found."
-  echo "          Run 'git fetch', or fix base-ref in .github/methodology.conf."
+  echo "          Run 'git fetch', or fix base-ref in .claude/methodology.conf."
   exit 1
 fi
 
@@ -100,13 +100,13 @@ CODE_FE="$(in_changed "$untagged_fe")"
 starts_with() { awk -v p="$1" 'index($0, p) == 1 { found = 1; exit } END { exit !found }'; }
 
 failures=0
-MAP_FILE=".github/skill-map.conf"
+MAP_FILE=".claude/skill-map.conf"
 
 # ---------------------------------------------------------------------------
 # Which areas had code changes that need docs?  Two sources, merged and
 # de-duplicated:
 #   - map file entries (existing codebases whose layout is not by feature area)
-#   - convention: src/<area>/ where .github/skills/<area>/ exists
+#   - convention: src/<area>/ where .claude/skills/<area>/ exists
 # changed_areas / fe_areas hold one area name per line.
 # ---------------------------------------------------------------------------
 changed_areas=""
@@ -137,7 +137,7 @@ fi
 conv="$(grep -oE '^src/[^/]+/' <<<"$CHANGED" | sort -u | sed 's|^src/||; s|/$||' || true)"
 for bc in $conv; do
   [ "$bc" = "shared" ] && continue
-  if [ -d ".github/skills/$bc" ]; then
+  if [ -d ".claude/skills/$bc" ]; then
     if starts_with "src/$bc/" <<<"$CODE_SKILL"; then
       changed_areas="$changed_areas$bc"$'\n'
     fi
@@ -145,7 +145,7 @@ for bc in $conv; do
       fe_areas="$fe_areas$bc"$'\n'
     fi
   elif [ ! -f "$MAP_FILE" ]; then
-    echo "WARNING: src/$bc changed but .github/skills/$bc does not exist — new BC without a skill folder? (bc-bootstrap creates it first)"
+    echo "WARNING: src/$bc changed but .claude/skills/$bc does not exist — new BC without a skill folder? (bc-bootstrap creates it first)"
     failures=$((failures + 1))
   fi
 done
@@ -154,16 +154,16 @@ changed_areas="$(sort -u <<<"$changed_areas" | sed '/^$/d')"
 fe_areas="$(sort -u <<<"$fe_areas" | sed '/^$/d')"
 
 for bc in $changed_areas; do
-  [ -d ".github/skills/$bc" ] || {
-    echo "ERROR: $MAP_FILE maps changed code to area '$bc' but .github/skills/$bc does not exist."
+  [ -d ".claude/skills/$bc" ] || {
+    echo "ERROR: $MAP_FILE maps changed code to area '$bc' but .claude/skills/$bc does not exist."
     failures=$((failures + 1))
     continue
   }
 
-  spec_changes="$(grep -E "^\.github/skills/$bc/" <<<"$CHANGED" |
-    grep -vE "^\.github/skills/$bc/(reviews/|agent-decisions\.md$|bc-brief\.md$)" || true)"
+  spec_changes="$(grep -E "^\.claude/skills/$bc/" <<<"$CHANGED" |
+    grep -vE "^\.claude/skills/$bc/(reviews/|agent-decisions\.md$|bc-brief\.md$)" || true)"
   if [ -z "$spec_changes" ]; then
-    echo "ERROR: code owned by '$bc' changed but its specification in .github/skills/$bc/ did not."
+    echo "ERROR: code owned by '$bc' changed but its specification in .claude/skills/$bc/ did not."
     echo "          (reviews/, agent-decisions.md and bc-brief.md do not count — they do not"
     echo "          describe current behaviour.) Update SKILL.md / bdd-scenarios.md /"
     echo "          domain-model.md / *-acl.md in the same PR, or — if a commit's changes are"

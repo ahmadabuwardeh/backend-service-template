@@ -1,10 +1,10 @@
 # Creating a New Bounded Context
 
 Step-by-step for adding a BC to this service, from empty folder to merged PR. The
-reference throughout is `src/example-context/` and `.github/skills/example-context/` —
+reference throughout is `src/example-context/` and `.claude/skills/example-context/` —
 copy their *shape*, never their domain.
 
-**The `bc-bootstrap` process skill (`.github/skills/bc-bootstrap/SKILL.md`) runs this
+**The `bc-bootstrap` process skill (`.claude/skills/bc-bootstrap/SKILL.md`) runs this
 walkthrough with an agent** — interview, cohesion check, scenario sign-off gate, then
 the layer-by-layer build. This document is the same process in human-readable form;
 the skill is the enforced version. (`bc-refinement` and `bc-enhancement` both assume
@@ -21,14 +21,18 @@ needs "and" to hold together, it is probably two BCs. Get this paragraph reviewe
 it becomes the skill's Purpose section.
 
 Requirements can be collected **asynchronously** instead of in a live interview:
-copy `.github/skills/_template/bc-brief.md`, fill it in with the product owner
+copy `.claude/templates/bounded-context/bc-brief.md`, fill it in with the product owner
 (unknowns stay as `?` — the agent asks, never guesses), and hand the file to
 `bc-bootstrap`. The brief ends up in the BC's skill folder as provenance of what
 was originally asked for; the living spec is always `SKILL.md`.
 
 ## 1. Specify first — the skill folder
 
-1. Copy `.github/skills/_template/` → `.github/skills/<bc-name>/`.
+1. Copy `.claude/templates/bounded-context/` → `.claude/skills/<bc-name>/`. Choose
+   `<bc-name>` by the bounded-context naming rule in `CLAUDE.md` (Naming Conventions):
+   a kebab-case domain noun such as `billing`, reused unchanged for `src/<bc-name>/`,
+   the e2e spec and the FE contract. The folder also makes it a slash command, so no
+   `bc-` prefix and no clash with a command that already exists.
 2. Fill in `SKILL.md`: purpose, classification (core / supporting / generic), the
    planned module tree, aggregates, external integrations, lifecycle, **Core Business
    Rules** (numbered, falsifiable), VO Discipline table, Ubiquitous Language table.
@@ -98,7 +102,7 @@ keeping it in sync.
   (`check-skill-sync` — also on the pre-push hook — enforces that code and skills
   moved together, but it cannot judge whether the docs are *right* — that part is
   still yours.)
-- Log non-obvious decisions in `.github/skills/<bc-name>/agent-decisions.md`
+- Log non-obvious decisions in `.claude/skills/<bc-name>/agent-decisions.md`
   (Asked → Findings → Decision).
 - Run the `diff-cleanup` pass over the new code — a reference-quality BC ships
   without scaffolding noise — then propose the commit; committing itself waits for

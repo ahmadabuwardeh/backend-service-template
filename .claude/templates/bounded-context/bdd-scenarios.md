@@ -20,7 +20,7 @@
   title. Editing a scenario afterwards fails check:bdd until they sign again;
   comments and annotations can change freely.
 
-  See .github/skills/example-context/bdd-scenarios.md for a worked example.
+  See .claude/skills/example-context/bdd-scenarios.md for a worked example.
 -->
 
 ---

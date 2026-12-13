@@ -3,7 +3,7 @@
 The methodology this template encodes: **DDD → BDD → TDD**, with agent skill files as
 persistent memory and a decision log as institutional memory. This document is the
 *why*; `CLAUDE.md` is the operating contract and the process skills under
-`.github/skills/` are the enforcement.
+`.claude/skills/` are the enforcement.
 
 ---
 
@@ -101,7 +101,7 @@ Structural consequences, visible in `src/example-context/`:
 reads them before touching a single line of code.
 
 ```
-.github/skills/<bc-name>/
+.claude/skills/<bc-name>/
     SKILL.md            purpose, module tree, business rules
     domain-model.md     types, aggregates, enums, schema
     bdd-scenarios.md    Gherkin acceptance scenarios
@@ -132,7 +132,7 @@ Two rules keep the system honest:
 Architectural decisions are captured **once**, in Asked → Findings → Decision/Action
 form, and reused instead of rediscovered. A debate closed in June does not reopen in
 September — on this team or any other. BC-scoped decisions live with the BC
-(`.github/skills/<bc-name>/agent-decisions.md`, append-only); only genuinely
+(`.claude/skills/<bc-name>/agent-decisions.md`, append-only); only genuinely
 cross-cutting conclusions go in `docs/agent-decisions.md`.
 
 ## What this enables across teams

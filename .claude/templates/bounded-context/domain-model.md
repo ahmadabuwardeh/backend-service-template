@@ -5,7 +5,7 @@ lifecycle.
 
 <!--
   This file is what the implementation must match. bc-refinement Phase 5b defines
-  the required sections; .github/skills/example-context/domain-model.md is a fully
+  the required sections; .claude/skills/example-context/domain-model.md is a fully
   worked example. Delete the guidance comments as you fill it in.
 -->
 

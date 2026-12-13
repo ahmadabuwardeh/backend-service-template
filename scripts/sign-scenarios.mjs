@@ -3,7 +3,7 @@
  * sign-scenarios.mjs — record a human's approval of an area's BDD scenarios.
  *
  * Writes (or refreshes) the sign-off line at the top of
- * `.github/skills/<area>/bdd-scenarios.md`:
+ * `.claude/skills/<area>/bdd-scenarios.md`:
  *
  *   > Signed off: <name>, <YYYY-MM-DD>, sha:<fingerprint>
  *
@@ -36,7 +36,7 @@ if (!area) {
   process.exit(2);
 }
 
-const file = join('.github/skills', area, 'bdd-scenarios.md');
+const file = join('.claude/skills', area, 'bdd-scenarios.md');
 if (!existsSync(file)) {
   console.error(`sign-scenarios: ${file} not found`);
   process.exit(2);

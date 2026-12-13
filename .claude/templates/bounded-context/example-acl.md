@@ -6,7 +6,7 @@
   adapter ever sees them. If the external contract is not yet known, keep this file
   as a placeholder with a stub adapter and mark every question [OPEN].
 
-  See .github/skills/example-context/notification-gateway-acl.md for a worked example.
+  See .claude/skills/example-context/notification-gateway-acl.md for a worked example.
 -->
 
 ## Purpose

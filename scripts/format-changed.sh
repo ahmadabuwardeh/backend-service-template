@@ -8,7 +8,7 @@
 # files changed since the base ref, plus staged, unstaged and untracked files.
 #
 # Usage:
-#   npm run format:changed              # base: base-ref in .github/methodology.conf
+#   npm run format:changed              # base: base-ref in .claude/methodology.conf
 #   npm run format:changed -- <base>    # explicit base ref
 #
 # Repo-wide formatting remains available as `npm run format` — run it ONLY as its

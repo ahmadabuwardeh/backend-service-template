@@ -30,9 +30,11 @@ whole codebase before Phase 3 starts paying off.
 ## Phase 0 — Find your feature areas (the code was never DDD, and that's fine)
 
 A "bounded context" in this methodology is, at minimum, **a documentation boundary**:
-one folder of docs under `.github/skills/<area>/` that owns one part of the business.
-The code behind it can live anywhere. So the first job is not restructuring — it's
-answering *"what are the four-to-eight business areas this service actually serves?"*
+one folder of docs under `.claude/skills/<area>/` that owns one part of the business
+(named by the bounded-context rule in `CLAUDE.md`, since the folder is also a slash
+command). The code behind it can live anywhere. So the first job is not
+restructuring — it's answering *"what are the four-to-eight business areas this
+service actually serves?"*
 
 Every codebase answers that question already, just implicitly. Routes cluster
 ("everything under `/orders/...`"), tables cluster (`orders`, `order_items`,
@@ -58,7 +60,7 @@ The approved map becomes two small artifacts:
 
 - one row per area in the **Bounded Context Skills table in `CLAUDE.md`** (with an
   honest Project Context paragraph while you're there), and
-- one `.github/skill-map.conf` entry per area saying where its code lives —
+- one `.claude/skill-map.conf` entry per area saying where its code lives —
   see Phase 2.
 
 That's it. No folders moved, no code touched.
@@ -88,14 +90,14 @@ Three rules keep this honest:
 ## Phase 2 — Turn on the gates
 
 Copy from the template into your repo: `scripts/`, `.husky/`, the six process-skill
-folders under `.github/skills/` (plus `_template/`), the `.claude/skills/` launchers,
+folders under `.claude/skills/`, `.claude/templates/` and `.claude/methodology.conf`,
 `CLAUDE.md` (adapted — mark your own conventions with ⚙), and the relevant `npm run`
 script entries from `package.json`. Then two adaptations:
 
 **Tell the sync check where each area lives.** By convention the check assumes
-`src/<area>/**` ↔ `.github/skills/<area>/**`. Your orders code lives in
+`src/<area>/**` ↔ `.claude/skills/<area>/**`. Your orders code lives in
 `src/controllers/orders/` and `src/services/order.service.ts`, so declare it in
-`.github/skill-map.conf`:
+`.claude/skill-map.conf`:
 
 ```
 # <area> = <path prefix>       one per line; several lines per area is normal
@@ -177,7 +179,7 @@ Nobody ever scheduled "the great migration".
 | `/bc-enhancement` (+ Bugfix Mode) | ✔ as-is, once the area has skill files |
 | `/bc-bootstrap` | ✔ for new modules inside the old repo |
 | Session protocol, git safety, `/diff-cleanup`, `[OPEN]` / decision logs | ✔ as-is |
-| `check:skill-sync` | ✔ with `.github/skill-map.conf` |
+| `check:skill-sync` | ✔ with `.claude/skill-map.conf` |
 | `check:bdd` | ✔ with the map file; a `lenient` marker per area, deleted as its tests catch up |
 | Four-layer slice & dependency rule | new code only — legacy adopts via ports, or never |
 | The template repo itself | not used — you copy its process, not its skeleton |

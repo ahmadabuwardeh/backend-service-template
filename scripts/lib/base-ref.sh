@@ -7,7 +7,7 @@
 #   resolve_base_ref [<explicit-ref>]
 #
 # Resolution order: explicit argument → $BASE_REF → `base-ref = …` in
-# .github/methodology.conf → origin/main. Sets BASE_REF_RESOLVED and BASE_REF_SOURCE.
+# .claude/methodology.conf → origin/main. Sets BASE_REF_RESOLVED and BASE_REF_SOURCE.
 #
 # Returns 0 when the ref exists, 2 when its remote has no branches at all yet (the
 # first push of a brand-new repository: nothing to compare against), and 1 otherwise.
@@ -16,7 +16,7 @@
 
 resolve_base_ref() {
   local explicit="${1:-}"
-  local conf=".github/methodology.conf"
+  local conf=".claude/methodology.conf"
   local ref="" source=""
 
   if [ -n "$explicit" ]; then

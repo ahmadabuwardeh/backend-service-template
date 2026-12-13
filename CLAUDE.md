@@ -40,7 +40,7 @@ building quality and domain correctness in from the start. The full rationale an
 workflow: `docs/methodology.md`.
 
 **The skill files are the agent's memory.** Each bounded context has a folder under
-`.github/skills/<bc-name>/` holding its living specification. A new session reads the
+`.claude/skills/<bc-name>/` holding its living specification. A new session reads the
 relevant skill before touching a single line of code — the files exist so that context
 is restored from a verified state instead of re-derived from the code.
 
@@ -137,7 +137,7 @@ use **Asked → Findings → Decision/Action**. Do not log in-progress deliberat
 final conclusions.
 
 - **BC-scoped decisions** (domain rules, ACL contracts, orchestration, open questions
-  for one bounded context) go in **`.github/skills/<bc-name>/agent-decisions.md`**.
+  for one bounded context) go in **`.claude/skills/<bc-name>/agent-decisions.md`**.
   Create that file if the BC does not have one yet. Do **not** append BC conclusions
   into the root `docs/agent-decisions.md`.
 - **Cross-cutting / methodology only** (session protocol, FE-docs sync, conventions that
@@ -207,7 +207,7 @@ session protocol and the check scripts depend on it.)
 ### 3. Clean your own diff before review
 
 Before any close report or PR, run the **`diff-cleanup`** pass
-(`.github/skills/diff-cleanup/SKILL.md`, `/diff-cleanup` in Claude Code) over your
+(`.claude/skills/diff-cleanup/SKILL.md`, `/diff-cleanup` in Claude Code) over your
 own changes: debug leftovers, commented-out code, narrative "// added this"
 comments, redundant comments, dead imports, `.only`/`.skip` strays, and accidental
 formatting churn all come out; why-comments and deliberate failure-policy logs
@@ -256,21 +256,30 @@ area.**
 
 | Area | Skill file |
 | --- | --- |
-| Example Context (reference BC — announcements lifecycle, notification gateway ACL) | `.github/skills/example-context/SKILL.md` |
-| <Your first BC> | `.github/skills/<bc-name>/SKILL.md` |
+| Example Context (reference BC — announcements lifecycle, notification gateway ACL) | `.claude/skills/example-context/SKILL.md` |
+| <Your first BC> | `.claude/skills/<bc-name>/SKILL.md` |
 
 Each BC's skill folder may hold companion files (`domain-model.md`, `bdd-scenarios.md`,
 `*-acl.md`, `agent-decisions.md`) — see the "Companion Files" section at the top of that
 BC's own `SKILL.md`. Frontend client contracts live in
 `docs/frontend/<bc>-api.integration.ts` for every FE-facing BC.
 
+Because each BC folder sits in `.claude/skills/`, Claude Code also loads its `SKILL.md`
+on its own when a task matches the `description` in its front matter, and
+`/<bc-name>` loads it on demand — so that description must carry the BC's domain
+vocabulary. Every edit under `.claude/` needs approval, even with edits
+auto-accepted, and allow rules cannot pre-approve it (auto mode asks its classifier
+instead): expect that prompt when a session updates a spec.
+
 **Context economy:** every `SKILL.md` starts with a ~10-line **TL;DR block** (owns /
 aggregates / rules-by-number / integrations / danger zones) so a session can triage
 before reading in full, and stays under ~600 lines — detail moves to companion files,
 never the rationale (`bc-refinement` § Context Economy).
 
-To start a new BC, copy `.github/skills/_template/` and follow
-`docs/new-bounded-context.md`. Register the BC in the table above in the same task.
+To start a new BC, copy `.claude/templates/bounded-context/` to
+`.claude/skills/<bc-name>/` — the name chosen by the bounded-context rule under
+Naming Conventions — and follow `docs/new-bounded-context.md`. Register the BC in the
+table above in the same task.
 
 > **Sync rule:** When any code under `src/<bc-name>/**` changes, update the relevant
 > skill files in the same task before marking work complete.
@@ -283,9 +292,9 @@ The hooks are split by cost so nobody is tempted into `--no-verify`:
 host-agnostic; wire the same steps into whichever CI the team adopts later:
 
 - **`npm run check:skill-sync`** (`scripts/check-skill-sync.sh [<base-ref>]`) —
-  compares the branch against `base-ref` in `.github/methodology.conf` (a base ref
+  compares the branch against `base-ref` in `.claude/methodology.conf` (a base ref
   that does not exist is an error, never a silent pass). Fails when `src/<bc>/**`
-  changed but the BC's specification did not — any file in `.github/skills/<bc>/`
+  changed but the BC's specification did not — any file in `.claude/skills/<bc>/`
   except `reviews/`, `agent-decisions.md` and `bc-brief.md`, which record work but
   do not specify behaviour — and when an FE-facing BC's `presentation/` changed
   without its `docs/frontend/<bc>-api.integration.ts`. Escape hatches, placed in a
@@ -294,7 +303,7 @@ host-agnostic; wire the same steps into whichever CI the team adopts later:
   exempts only the files its own commit touched, and the check lists every exempted
   commit for review. A codebase whose layout is *not* `src/<bc>/` (adopting this
   methodology in an existing project) declares area → path-prefix ownership in
-  `.github/skill-map.conf` instead — see `docs/adopting-in-existing-project.md`.
+  `.claude/skill-map.conf` instead — see `docs/adopting-in-existing-project.md`.
 - **`npm run check:bdd -- --strict`** (`scripts/check-bdd-coverage.mjs`) — fails
   when a scenario in a BC's `bdd-scenarios.md` has no matching test, or when the
   scenarios changed after their sign-off. A scenario legitimately asserted in a
@@ -318,23 +327,21 @@ are not interchangeable:
 
 | Skill | Operates on | Use when |
 | --- | --- | --- |
-| `.github/skills/bc-decompose/SKILL.md` | **A requirements document** — writes no code, no skill folders | A BRD/PRD/spec whose BC mapping is unknown: requirement inventory → approved context map → one draft `bc-brief.md` per BC under `docs/briefs/` |
-| `.github/skills/bc-bootstrap/SKILL.md` | **Nothing yet** — creates skill folder + code | Creating a NEW BC from scratch: brief/interview → cohesion check → signed-off scenarios → vertical slice |
-| `.github/skills/bc-refinement/SKILL.md` | **Skill docs only** — never source | Bringing an existing BC's skill files into line with actual business behaviour |
-| `.github/skills/bc-enhancement/SKILL.md` | **Live source code** — with ghost-behavior detection | Implementing a behavioural change to an already-built BC (has a compressed **Bugfix Mode** for production incidents) |
-| `.github/skills/bc-review/SKILL.md` | **Read-only** — spec then code | Auditing one BC: spec weaknesses first, then verifying each finding in code and tests. Reports persist to `.github/skills/<bc>/reviews/` |
-| `.github/skills/diff-cleanup/SKILL.md` | **The current diff only** — behaviour-neutral | Pre-review pass over your own changes: debug leftovers, commented-out code, narrative comments, churn. Runs before every close report |
+| `.claude/skills/bc-decompose/SKILL.md` | **A requirements document** — writes no code, no skill folders | A BRD/PRD/spec whose BC mapping is unknown: requirement inventory → approved context map → one draft `bc-brief.md` per BC under `docs/briefs/` |
+| `.claude/skills/bc-bootstrap/SKILL.md` | **Nothing yet** — creates skill folder + code | Creating a NEW BC from scratch: brief/interview → cohesion check → signed-off scenarios → vertical slice |
+| `.claude/skills/bc-refinement/SKILL.md` | **Skill docs only** — never source | Bringing an existing BC's skill files into line with actual business behaviour |
+| `.claude/skills/bc-enhancement/SKILL.md` | **Live source code** — with ghost-behavior detection | Implementing a behavioural change to an already-built BC (has a compressed **Bugfix Mode** for production incidents) |
+| `.claude/skills/bc-review/SKILL.md` | **Read-only** — spec then code | Auditing one BC: spec weaknesses first, then verifying each finding in code and tests. Reports persist to `.claude/skills/<bc>/reviews/` |
+| `.claude/skills/diff-cleanup/SKILL.md` | **The current diff only** — behaviour-neutral | Pre-review pass over your own changes: debug leftovers, commented-out code, narrative comments, churn. Runs before every close report |
 
 Refinement, enhancement and review all assume the BC exists; `bc-bootstrap` is the
 greenfield path and `docs/new-bounded-context.md` is its human-readable walkthrough.
 Review findings have a lifecycle: they persist with the BC, `bc-enhancement` Phase 0
 reads the ones still `Open`, and statuses are updated in the same task as a fix.
 
-**In Claude Code, these are slash commands:** `/bc-decompose`, `/bc-bootstrap`,
-`/bc-refinement`, `/bc-enhancement`, `/bc-review`, `/diff-cleanup` — thin launchers under `.claude/skills/` that load
-and follow the canonical files above. The `.github/skills/` copies remain the single
-source of truth (portable across agent tools); never edit a launcher to change
-process — edit the canonical file.
+**Each is a slash command:** `/bc-decompose`, `/bc-bootstrap`, `/bc-refinement`,
+`/bc-enhancement`, `/bc-review`, `/diff-cleanup`. The file in the table is the whole
+skill — one copy, so changing the process means editing that file and nothing else.
 
 > **Frontend integration docs:** Follow Session Start Protocol question 2. Do not
 > invent a mid-task ask — use the developer's session answer (yes → keep
@@ -354,10 +361,19 @@ process — edit the canonical file.
 | Constants           | UPPER_SNAKE_CASE | `MAX_RETRY_COUNT`          |
 | Enum names          | PascalCase       | `AnnouncementStatus`       |
 | Enum values         | UPPER_SNAKE_CASE | `AnnouncementStatus.DRAFT` |
+| Bounded contexts    | kebab-case noun  | `billing`                  |
 
 File suffixes follow the layer: `.service.ts`, `.controller.ts`, `.repository.ts`,
 `.adapter.ts`, `.port.ts`, `.vo.ts`, `.enum.ts`, `.util.ts`, `.model.ts`,
 `.request.dto.ts`, `.response.dto.ts`, `.spec.ts`.
+
+**Bounded-context names** carry the most weight: one string names the BC in
+`src/<bc>/`, `.claude/skills/<bc>/` (and its `name:`), `test/<bc>.e2e-spec.ts` and
+`docs/frontend/<bc>-api.integration.ts`. Use a domain noun in kebab-case — lowercase
+letters, digits and single hyphens — with no `-context` suffix (`example-context` is
+named for its role as the example). The skill folder also makes the name a slash
+command, so it never starts with `bc-` or `_`, and never reuses the name of a process
+skill or a built-in Claude Code command.
 
 ---
 
@@ -444,7 +460,7 @@ Full process: `docs/release-process.md`
 **Key rules:**
 
 - Always branch from `staging`, never from `development`
-- Set `base-ref` in `.github/methodology.conf` to `origin/staging` — the guardrail
+- Set `base-ref` in `.claude/methodology.conf` to `origin/staging` — the guardrail
   checks and `/diff-cleanup` compare a feature branch against it
 - PRs from feature branches target `development`
 - Merges are always standard merges — never squash, never cherry-pick
@@ -457,9 +473,10 @@ Full process: `docs/release-process.md`
 
 ## Pull Request Standards
 
-Always use the PR template at `.bitbucket/pull-request-template.md` when creating a PR
-(**⚙ Team convention:** move it to `.github/PULL_REQUEST_TEMPLATE.md` on GitHub). Fill
-in every section — do not leave placeholders.
+Always use the PR template at `.github/pull_request_template.md` when creating a PR —
+GitHub pre-fills new PRs from it (**⚙ Team convention:** on another host, move it to
+wherever that host reads PR templates). Fill in every section — do not leave
+placeholders.
 
 - **Title format:** `type(scope): description [TICKET-123]` — always include the ticket
   number
@@ -542,11 +559,11 @@ code that reads `process.env.*`. A variable that exists in code but not in
 | CORS config | `src/shared/cors/cors.config.ts` |
 | Swagger setup | `src/shared/swagger/setup-swagger.ts` |
 | Reference BC — full vertical slice | `src/example-context/` |
-| Reference BC skill folder | `.github/skills/example-context/` |
-| New-BC skill folder template | `.github/skills/_template/` |
+| Reference BC skill folder | `.claude/skills/example-context/` |
+| New-BC skill folder template | `.claude/templates/bounded-context/` |
 | What-to-use-when scenario playbook | `docs/developer-guide.md` |
 | Guardrail & utility scripts (skill-sync, bdd coverage, scenario sign-off, open items, scoped format) | `scripts/` (shared helpers in `scripts/lib/`) |
-| Methodology settings (`base-ref` for the checks and `/diff-cleanup`) | `.github/methodology.conf` |
+| Methodology settings (`base-ref` for the checks and `/diff-cleanup`) | `.claude/methodology.conf` |
 | Draft BC briefs awaiting bootstrap (created by `bc-decompose`) | `docs/briefs/` |
 | Methodology rationale | `docs/methodology.md` |
 | New BC walkthrough | `docs/new-bounded-context.md` |

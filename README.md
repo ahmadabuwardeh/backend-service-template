@@ -5,7 +5,7 @@ methodology, not just a folder layout. Cloning this gives you:
 
 - **The DDD → BDD → TDD methodology, written down** — `docs/methodology.md` is the
   why; `CLAUDE.md` is the operating contract that enforces it.
-- **The agent process skills** — `.github/skills/bc-decompose`, `bc-bootstrap`,
+- **The agent process skills** — `.claude/skills/bc-decompose`, `bc-bootstrap`,
   `bc-refinement`, `bc-enhancement` and `bc-review` define how an AI agent turns a
   BRD into a context map with per-BC briefs, creates a bounded context from
   scratch, refines specs, changes built code (with ghost behaviour detection and a
@@ -16,9 +16,9 @@ methodology, not just a folder layout. Cloning this gives you:
   scenario↔test traceability, `check-skill-sync.sh` code-and-docs-move-together).
   All host-agnostic — wire the same steps into whichever CI the team adopts later.
 - **Claude Code slash commands** — `/bc-decompose`, `/bc-bootstrap`,
-  `/bc-refinement`, `/bc-enhancement`, `/bc-review`, `/diff-cleanup` via thin
-  launchers in `.claude/skills/` that load the canonical `.github/skills/` process
-  files.
+  `/bc-refinement`, `/bc-enhancement`, `/bc-review`, `/diff-cleanup`, one file each
+  in `.claude/skills/`. Each BC's spec folder sits beside them and is a skill too, so
+  Claude loads it when a task touches that BC.
 - **Change hygiene & git safety** — the agent formats only its own changes
   (`format:changed`), cleans its diff before review (`/diff-cleanup`), and takes no
   git action (commit/rebase/merge/push/branch sync) without explicit per-action
@@ -26,7 +26,7 @@ methodology, not just a folder layout. Cloning this gives you:
 - **A bounded-context structure with one worked reference BC** —
   `src/example-context/` is a small but complete vertical slice (domain → application
   → infrastructure → presentation, with passing tests at every layer) whose skill
-  folder `.github/skills/example-context/` shows what a living specification looks
+  folder `.claude/skills/example-context/` shows what a living specification looks
   like.
 - **Conventions** — naming, code style, testing standards, commit/PR/branch rules,
   env-var management — plus the session protocol that keeps skill docs and code in
@@ -47,15 +47,15 @@ methodology, not just a folder layout. Cloning this gives you:
    do not.
 3. **Read, in order:** `docs/developer-guide.md` (the what-to-use-when playbook —
    start here) → `CLAUDE.md` → `docs/methodology.md` →
-   `.github/skills/example-context/SKILL.md` alongside `src/example-context/`. That
+   `.claude/skills/example-context/SKILL.md` alongside `src/example-context/`. That
    is the whole system in one sitting.
 4. **Build your first BC** by following `docs/new-bounded-context.md` (copy
-   `.github/skills/_template/`, spec first, human sign-off on the BDD scenarios, then
+   `.claude/templates/bounded-context/`, spec first, human sign-off on the BDD scenarios, then
    implement layer by layer).
 5. **Delete the reference BC when it has served its purpose** — remove
-   `src/example-context/`, `.github/skills/example-context/`,
+   `src/example-context/`, `.claude/skills/example-context/`,
    `docs/frontend/example-context-api.integration.ts`, its rows in `CLAUDE.md` and
-   its variables in `.env.example`. Keep `.github/skills/_template/` forever.
+   its variables in `.env.example`. Keep `.claude/templates/bounded-context/` forever.
 6. **Adapt the ⚙ Team convention sections** in `CLAUDE.md` (branch model, tracker,
    PR template location, deployed-env var layout) to your team — deliberately, and
    update the docs when you do.
@@ -90,19 +90,23 @@ docs/
   new-bounded-context.md         step-by-step: creating a BC from scratch
   frontend-contracts.md          the two-sided FE contract pattern
   release-process.md             branch/release model (team convention — adapt)
-  agent-decisions.md             cross-cutting decision log (empty, with format)
+  agent-decisions.md             cross-cutting decision log
   patterns/                      optional patterns (multi-tenancy, money, …)
   frontend/                      per-BC FE integration contracts
-.claude/skills/                  slash-command launchers (/bc-bootstrap, /bc-enhancement, …)
-.github/skills/
-  bc-decompose/                  process skill: BRD → context map → per-BC briefs
-  bc-bootstrap/                  process skill: create a new BC from scratch
-  bc-refinement/                 process skill: align skill docs with the business
-  bc-enhancement/                process skill: change built code, kill ghosts (+ bugfix mode)
-  bc-review/                     process skill: two-phase BC audit, persisted findings
-  diff-cleanup/                  process skill: pre-review noise removal, diff-scoped
-  _template/                     the shape a new BC's skill folder must take
-  example-context/               the reference BC's living specification
+.claude/
+  methodology.conf               base-ref for the guardrail checks and /diff-cleanup
+  skills/                        each folder is a skill and a slash command
+    bc-decompose/                process skill: BRD → context map → per-BC briefs
+    bc-bootstrap/                process skill: create a new BC from scratch
+    bc-refinement/               process skill: align skill docs with the business
+    bc-enhancement/              process skill: change built code, kill ghosts (+ bugfix mode)
+    bc-review/                   process skill: two-phase BC audit, persisted findings
+    diff-cleanup/                process skill: pre-review noise removal, diff-scoped
+    example-context/             the reference BC's living specification
+  templates/
+    bounded-context/             the shape a new BC's skill folder must take
+.github/
+  pull_request_template.md       the PR checklist GitHub pre-fills
 .husky/                          git hooks — pre-commit: build+test · pre-push: bdd+skill-sync
 scripts/
   check-skill-sync.sh            teeth for "code and skill docs move together"

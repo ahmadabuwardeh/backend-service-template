@@ -2,8 +2,8 @@
 /**
  * check-bdd-coverage.mjs — scenario ↔ test traceability, and the scenario sign-off.
  *
- * For every area that has `.github/skills/<area>/bdd-scenarios.md` AND code — under
- * `src/<area>/`, or at the path prefixes `.github/skill-map.conf` maps to it — checks
+ * For every area that has `.claude/skills/<area>/bdd-scenarios.md` AND code — under
+ * `src/<area>/`, or at the path prefixes `.claude/skill-map.conf` maps to it — checks
  * the two things below. The area's tests are the `*.spec.ts` files under those
  * paths (plus any `<area>.tests = <prefix>` map line, for a codebase that keeps tests
  * apart from code) and its own e2e specs (`test/<area>*.e2e-spec.ts`, `test/<area>/`).
@@ -50,8 +50,8 @@ const args = process.argv.slice(2);
 const strict = args.includes('--strict');
 const onlyBc = args.find((a) => !a.startsWith('--'));
 
-const SKILLS_DIR = '.github/skills';
-const MAP_FILE = '.github/skill-map.conf';
+const SKILLS_DIR = '.claude/skills';
+const MAP_FILE = '.claude/skill-map.conf';
 const LENIENT_MARKER = /<!--\s*bdd-coverage:\s*lenient\s*-->/;
 const STOPWORDS = new Set([
   'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'been', 'being',

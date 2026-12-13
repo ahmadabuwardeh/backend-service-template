@@ -9,14 +9,15 @@ description: >
 <!--
   This folder is the TEMPLATE for a new BC's skill folder. To start a new BC:
 
-    1. Copy .github/skills/_template/ to .github/skills/<bc-name>/
+    1. Copy .claude/templates/bounded-context/ to .claude/skills/<bc-name>/ — pick
+       <bc-name> by the bounded-context naming rule in CLAUDE.md
     2. Rename example-acl.md to <integration>-acl.md (one file per external system)
     3. Fill in every <placeholder>, deleting the guidance comments as you go
     4. Register the BC in the skill table in CLAUDE.md
     5. Follow docs/new-bounded-context.md for the full workflow
 
   The structure below matches what bc-refinement Phase 5a produces. See
-  .github/skills/example-context/ for a fully worked example of every section.
+  .claude/skills/example-context/ for a fully worked example of every section.
 
   MAINTENANCE: update this file whenever you add or change functionality in
   src/<bc-name>/** — the sync rule in CLAUDE.md binds code and skill docs to the

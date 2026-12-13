@@ -13,9 +13,11 @@ get started.
 - The code is split into **feature areas** (the docs call them *bounded contexts*,
   or **BC**s). Each one owns one part of the business and lives in its own folder
   under `src/`.
-- Each feature area has a **docs folder** at `.github/skills/<name>/` describing
+- Each feature area has a **docs folder** at `.claude/skills/<name>/` describing
   what it does and why. **Claude reads these before working — they are its
-  memory.** If they're wrong, Claude is confidently wrong.
+  memory.** If they're wrong, Claude is confidently wrong. Claude Code asks before
+  it edits anything under `.claude/`, so expect an approval prompt when these docs
+  change.
 - The order of work is always: **describe → agree → build.** Behaviour is written
   down as plain-English scenarios first, a human approves them, and tests and code
   are generated from what was approved.
@@ -27,7 +29,7 @@ get started.
 1. `npm install`, then `npm run build && npm test && npm run test:e2e` —
    everything should pass before you touch anything.
 2. Read this page. Skim `CLAUDE.md` when you want the precise rules.
-3. Open the worked example: the docs at `.github/skills/example-context/` next to
+3. Open the worked example: the docs at `.claude/skills/example-context/` next to
    the code at `src/example-context/`. It's a small fake feature ("announcements")
    that shows how everything fits together. Every real feature area will look like
    this pair.
@@ -82,9 +84,9 @@ A few notes on the two you'll use most:
 sure the boundaries are right, the behaviour is written down and approved before
 any code exists, and nothing gets skipped. If requirements were already collected,
 point it at the intake form: `/bc-bootstrap <name> — brief: docs/briefs/<name>.md`.
-(Blank form to copy: `.github/skills/_template/bc-brief.md` — fill it with your
+(Blank form to copy: `.claude/templates/bounded-context/bc-brief.md` — fill it with your
 product owner; leave unknowns as `?`, Claude will ask rather than guess. A filled
-example: `.github/skills/example-context/bc-brief.md`.)
+example: `.claude/skills/example-context/bc-brief.md`.)
 
 **`/bc-enhancement`** — Claude stops for you exactly twice. **The briefing** comes
 first: what it found in the code, and questions like *"now that X exists, should the
@@ -165,9 +167,9 @@ legitimate but visible to reviewers — use them only when they're true.
 | How frontend/backend share API contracts | `docs/frontend-contracts.md` |
 | Branch & release rules | `docs/release-process.md` |
 | Optional patterns (money, multi-tenancy) | `docs/patterns/` |
-| A feature area's docs | `.github/skills/<name>/` |
-| The worked example | `.github/skills/example-context/` + `src/example-context/` |
-| Blank docs-folder template + intake form | `.github/skills/_template/` |
+| A feature area's docs | `.claude/skills/<name>/` |
+| The worked example | `.claude/skills/example-context/` + `src/example-context/` |
+| Blank docs-folder template + intake form | `.claude/templates/bounded-context/` |
 | Helper scripts | `scripts/` (`check:bdd` · `check:skill-sync` · `sign:scenarios` · `list:open` · `format:changed`) |
 | Draft intake forms awaiting build | `docs/briefs/` (created by `/bc-decompose`) |
 

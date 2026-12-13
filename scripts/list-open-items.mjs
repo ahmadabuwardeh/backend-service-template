@@ -22,7 +22,7 @@
  * log is where closed questions go to be remembered; this report is where open
  * ones go to be seen.
  *
- * Skipped: `.github/skills/_template/` (placeholders) and the process-skill
+ * Skipped: `.claude/templates/bounded-context/` (placeholders) and the process-skill
  * folders (`bc-*`) — their [OPEN] mentions are instructions, not items — and every
  * `bc-brief.md` inside a skill folder: once bootstrapped, a brief is frozen
  * provenance that is never edited again, so its tags could never be closed.
@@ -51,10 +51,9 @@ function walk(dir, out = []) {
   return out;
 }
 
-// Process skills and the template contain [OPEN] as instructions/examples, not
-// items. Add new process-skill folders here when they are created.
+// Process skills contain [OPEN] as instructions/examples, not items. Add new
+// process-skill folders here when they are created.
 const NON_BC_FOLDERS = new Set([
-  '_template',
   'bc-refinement',
   'bc-enhancement',
   'bc-review',
@@ -63,8 +62,8 @@ const NON_BC_FOLDERS = new Set([
   'diff-cleanup',
 ]);
 
-const files = [...walk('.github/skills'), ...walk('docs')].filter((file) => {
-  const skillFolder = file.match(/\.github\/skills\/([^/]+)\//)?.[1];
+const files = [...walk('.claude/skills'), ...walk('docs')].filter((file) => {
+  const skillFolder = file.match(/\.claude\/skills\/([^/]+)\//)?.[1];
   if (skillFolder && NON_BC_FOLDERS.has(skillFolder)) return false;
   if (skillFolder && basename(file) === 'bc-brief.md') return false;
   return !pathFilter || file.includes(pathFilter);
