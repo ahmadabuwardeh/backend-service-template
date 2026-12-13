@@ -33,6 +33,19 @@ discovery and elimination of old code paths that contradict the updated design.
 that implemented the old behaviour must be provably gone — deleted, replaced, or
 explicitly blocked by the new logic.
 
+**Two stops, nothing in between.** The session waits for the developer exactly twice:
+
+1. **The briefing** (Phase 2a) — routing, open review findings, the ghost behaviour
+   report and the consequence questions, in ONE message.
+2. **The sign-off** (Phase 4) — the scenario diff, the test plan and the
+   implementation plan, approved together. When the scenarios changed, the developer
+   approves by running `npm run sign:scenarios -- <bc-name>`.
+
+Everything else runs without waiting. Two things interrupt the run instead: a routing
+failure in Phase 0-pre (no owning BC, or two), which ends this task; and execution
+finding something the signed-off plan does not cover, which goes back to the
+developer as a revised sign-off (Phase 4) — never absorbed silently.
+
 ---
 
 ## Phase 0 — Full State Read (Non-Negotiable)
@@ -46,9 +59,9 @@ before reading anything in depth:
 
 1. Read the BC skill table in `CLAUDE.md` and the **TL;DR block** of each
    plausible BC's `SKILL.md`.
-2. State the resolution and confirm it: *"This change belongs to the `<bc>` BC,
-   because `<ownership reason>` — proceeding on that basis unless you say
-   otherwise."*
+2. State the resolution — it opens the briefing (Phase 2a): *"This change belongs
+   to the `<bc>` BC, because `<ownership reason>`."* The developer corrects it there
+   if it is wrong; do not stop just to confirm it.
 3. **If the change maps to no existing BC**, stop — this is `bc-bootstrap`
    territory (or `bc-decompose` if it arrived as part of a larger document), not
    an enhancement to force into the nearest folder.
@@ -65,7 +78,7 @@ Read **every file** in `.github/skills/<bc-name>/`:
 - `bdd-scenarios.md` — acceptance scenarios that define correct behaviour
 - All `*-acl.md` files
 - The latest report in `reviews/`, if the folder exists — list every finding still
-  marked `Open` that intersects the change, and ask the user whether any should be
+  marked `Open` that intersects the change; the briefing asks whether any should be
   fixed inline with this task. A finding fixed here gets its status line updated to
   `Fixed in <ref>` in the same task.
 
@@ -88,18 +101,16 @@ grep -rn "TermA\|methodName\|TypeName" src/<bc-name>/
 Read only the files surfaced by the results. Repeat with additional terms if the initial
 results reveal new names worth tracing.
 
-### 0c. State what you read
+### 0c. Record what you read
 
-After Phase 0, output a confirmation:
+The briefing closes with a one-line footer — evidence of the read, not a reading list:
 
 ```
-Phase 0 complete. Read:
-  Skill files: [list]
-  Grep commands run: [each command and its match count]
-  Source files read: [every file surfaced — not a summary]
+Read: <n> skill files · <n> source files · grep terms: <TermA, methodName, …>
 ```
 
-**Do not proceed to Phase 1 until this is complete.**
+Keep the file list to hand and give it if the developer asks. **Do not proceed to
+Phase 1 until the read is complete.**
 
 ---
 
@@ -107,13 +118,13 @@ Phase 0 complete. Read:
 
 Compare what the code **currently does** against what the SKILL.md says it **should do**.
 
-Produce a **Ghost Behavior Report**:
+Produce a **Ghost Behavior Report** for the briefing. It shows only what needs a
+decision — matching behaviour is counted, not listed:
 
 ```
 ## Ghost Behavior Report
 
-### Confirmed current behavior (matches skill)
-- [file:line] Description of what this code does and why it is correct
+Confirmed: <n> behaviours match the skill (list on request)
 
 ### Ghost behaviors (code that contradicts the skill)
 - [file:line] What this code currently does
@@ -129,7 +140,7 @@ Produce a **Ghost Behavior Report**:
   Action: ADD in [file]
 ```
 
-Present this report to the user before proceeding. **Do not modify any files yet.**
+**Do not modify any files yet** — the report goes into the briefing (Phase 2a).
 
 ---
 
@@ -147,7 +158,21 @@ Describe the enhancement in structured terms:
 [Numbered list of what the code should do after the change]
 ```
 
-### Phase 2a — Consequence Interview (mandatory)
+### Phase 2a — The Briefing (stop 1 of 2)
+
+Send ONE message, in this order, then wait:
+
+1. **Routing** — the owning BC and why (Phase 0-pre).
+2. **Open review findings** that intersect the change — for each: fix it inline, yes
+   or no?
+3. **The Ghost Behavior Report** (Phase 1), including any drift that predates this
+   change — for each drift item: fix it inline, or log it as a separate task?
+4. **The Change Summary** (above).
+5. **The consequence questions** (below) — numbered; offer the likely options where
+   the answer space is bounded.
+6. **The read footer** (Phase 0c).
+
+#### The consequence questions (mandatory)
 
 Before identifying ripple effects yourself, **ask the user explicit consequence questions**
 based on the new behaviour. The AI cannot always know which old behaviours should survive
@@ -185,7 +210,7 @@ existing flows. Please answer each question:
 > Without asking this, the AI would add the close endpoint correctly but leave the
 > per-item creation in place — producing ghost behavior where both paths run.
 
-**Do not proceed to Phase 2b until the user has answered all consequence questions.**
+**Do not proceed to Phase 2b until every question in the briefing is answered.**
 
 ### Phase 2b — Ripple Effect Analysis
 
@@ -193,7 +218,7 @@ Using the user's answers from Phase 2a, produce:
 
 ```
 ### Old behaviour confirmed REMOVED (user confirmed)
-- [behaviour] in [file] — will be deleted
+- [behaviour] in [file] — will be deleted; guarded by an old-behaviour-gone test (Phase 5a)
 
 ### Old behaviour confirmed SURVIVING (user confirmed)
 - [behaviour] in [file] — will NOT be touched
@@ -202,7 +227,8 @@ Using the user's answers from Phase 2a, produce:
 - [Every other file/method that must change as a consequence]
 ```
 
-If the ripple scope is larger than the user expected, flag it before proceeding:
+If the ripple scope is larger than the user expected, the warning opens the sign-off
+(Phase 4) — no separate stop:
 
 ```
 ⚠️ This change has wider scope than the initial request.
@@ -218,7 +244,8 @@ Proceed with full scope? [yes / no — or describe narrower scope]
 ## Phase 3 — Skill File Sync
 
 Update the skill files to reflect the new behaviour **before writing any source code**.
-The updated skill becomes the specification the implementation must match.
+The updated skill becomes the specification the implementation must match — once the
+developer signs it off in Phase 4. Until then it is a draft.
 
 Files that commonly need updates:
 
@@ -285,28 +312,78 @@ Skill files: already up to date — this change implements the design already do
 
 ---
 
-## Phase 4 — Implementation Plan
+## Phase 4 — The Sign-off: Scenarios + Plan (stop 2 of 2)
 
-Produce an ordered file-by-file plan. For each file:
+Send ONE message, in this order, then wait:
+
+1. **The scope warning** from Phase 2b, if there is one.
+2. **The scenario diff** — `git diff` of `bdd-scenarios.md`, plus any changed rule in
+   `SKILL.md`. This is what the developer is approving; the rest of the message
+   serves it. If this task did not change the scenarios (a pure drift fix, or the
+   skill was updated separately), say so and run `npm run check:bdd -- <bc-name>`:
+   when it reports the sign-off current, it still holds; when it reports it out of
+   date, the scenarios were edited after their last approval — treat them as changed
+   and ask for the sign-off here.
+3. **The ripple analysis** from Phase 2b — REMOVED / SURVIVING / additional.
+4. **The test plan** — the failing tests Phase 5a writes first: one per new or
+   changed scenario, and one old-behaviour-gone test per REMOVED item.
+5. **The implementation plan**, file by file — every file that will change
+   (controllers, services, repositories, ports, DTOs):
+
+   ```
+   [filename]
+     DELETE: [method/block — reason]
+     MODIFY: [method/block — what changes]
+     ADD:    [method/block — what it does]
+   ```
+
+End the message with how to answer:
 
 ```
-[filename]
-  DELETE: [method/block — reason]
-  MODIFY: [method/block — what changes]
-  ADD:    [method/block — what it does]
+To approve, run in your terminal:  npm run sign:scenarios -- <bc-name>
+(Claude Code CLI: type  ! npm run sign:scenarios -- <bc-name>  at the prompt)
+To change anything, tell me what — I'll revise and show the diff again.
 ```
 
-Include every file that will change — controllers, services, repositories, ports, DTOs.
+When the scenarios did not change and their sign-off is current, a plain "approved"
+is enough.
 
-Use `exit_plan_mode` to present the plan and wait for explicit approval before executing.
+**Never run `sign:scenarios` yourself.** Running it is the developer's approval: the
+line it writes is the only evidence the gate happened, and its fingerprint makes
+`check:bdd --strict` reject any later edit to the scenarios until the developer
+approves again. If the developer approves in words instead, ask them to run it.
+Confirm the sign-off is current with `npm run check:bdd -- <bc-name>` before Phase 5.
+Never change a version after showing it for sign-off — revise, show the diff again,
+and wait again.
 
 ---
 
-## Phase 5 — Execution (Whole-File Awareness)
+## Phase 5 — Execution: Failing Tests First
 
-Apply changes according to the approved plan.
+Apply changes according to the approved plan — tests before code.
 
-### The editing rule
+### 5a. Red — the failing tests, before any implementation
+
+From the signed-off scenarios:
+
+1. **New or changed scenarios** — write or update the test asserting each one.
+2. **Old behaviour confirmed REMOVED** — one test per item asserting it no longer
+   happens, e.g. *"approve should not create an AccessGrant when an item is
+   approved"*. Absence assertions are normal test design (see the test-file exception
+   in Phase 3); these tests are the permanent guard that keeps a ghost from coming
+   back.
+3. **Tests that assert the old behaviour** — delete or rewrite them now.
+4. **Run them, and watch each new test fail for the reason the change addresses** —
+   not a compile error or a broken fixture. When a test needs a method or field that
+   does not exist yet, add the signature first (port method, DTO field, a body that
+   throws `not implemented`) so the test compiles and fails on behaviour.
+
+Record each test and the failure it showed — the close report quotes them. A new test
+that passes before the change proves nothing about the change: fix the test.
+
+### 5b. Green — implement until the tests pass
+
+#### The editing rule
 
 For every file you open to make a change:
 1. Read the method(s) you plan to change and their immediate callers
@@ -316,7 +393,7 @@ For every file you open to make a change:
    ```
 3. Fix any stale references in the same edit session — do not defer
 
-### Execution order
+#### Execution order
 
 Make changes in this order to avoid broken intermediate states:
 
@@ -327,9 +404,11 @@ Make changes in this order to avoid broken intermediate states:
 5. **Infrastructure ACL adapters** — update if external API interaction changed
 6. **Presentation controllers** — update to call updated service methods; remove calls to deleted methods
 7. **DTOs** — add/remove/rename fields to match updated contracts
-8. **Tests** — update existing tests first (remove assertions for old behaviour), then add new ones
 
-### No orphan code rule
+Run the BC's specs after each layer. Finish with the full suite and
+`npm run check:bdd -- <bc-name> --strict`.
+
+#### No orphan code rule
 
 When you delete a method from a service, immediately check:
 - Does any controller still call it? → delete or update the controller call
@@ -346,7 +425,7 @@ When you add a method to a service, immediately check:
 
 After all changes are applied, perform an explicit sweep before reporting completion.
 
-### 5a. Keyword grep for old patterns
+### 6a. Keyword grep for old patterns
 
 For each old behaviour that was removed, grep for characteristic identifiers:
 
@@ -360,7 +439,7 @@ grep -rn "oldMethodName" src/<bc-name>/
 
 Document each grep command run and its result.
 
-### 5b. Import audit
+### 6b. Import audit
 
 Check that no file still imports a class, method, or module that was deleted:
 
@@ -368,7 +447,7 @@ Check that no file still imports a class, method, or module that was deleted:
 grep -rn "DeletedClassName\|removed-module" src/<bc-name>/
 ```
 
-### 5b-2. Skill-doc changelog-language sweep
+### 6c. Skill-doc changelog-language sweep
 
 This is a **semantic** check ("does this sentence require knowledge of the old design to parse?"),
 not a syntactic one — a keyword grep can only ever catch phrasings someone has already thought to
@@ -390,14 +469,16 @@ or justified as a permanent architectural invariant (not a transitional migratio
 report the sweep CLEAR on the strength of the grep alone. This check does not apply to
 `*.spec.ts` files.
 
-### 5c. Test file audit
+### 6d. Test file audit
 
 Read every `*.spec.ts` file in the BC. Confirm:
 - No test still mocks a method that no longer exists on the service
 - No test asserts old behaviour (e.g., "should create AccessGrant on approve")
 - Every new behaviour has at least one test covering it
+- Every item on Phase 2b's REMOVED list has its old-behaviour-gone test, and it passes
+- Every test written in Phase 5a has its recorded failing run
 
-### 5d. Sweep report
+### 6e. Sweep report
 
 Output a sweep report:
 
@@ -415,6 +496,7 @@ Test audit:
   Removed stale mocks: [list]
   Removed stale assertions: [list]
   New tests covering new behaviour: [list]
+  Old-behaviour-gone tests: [test → the REMOVED item it guards]
 
 Ghost behavior status: CLEAR ✓ / FOUND ✗
 ```
@@ -445,10 +527,13 @@ End every enhancement session with:
 - [file] — [what changed]
 
 ### Ghost behaviors eliminated
-- [old behaviour] in [file:line] — DELETED
+- [old behaviour] in [file:line] — DELETED · guarded by [old-behaviour-gone test]
 
-### New tests added
-- [test name] in [file]
+### Tests written first (Phase 5a)
+- [test name] in [file] — failed before the change with: [the failure, one line]
+
+### Scenario sign-off
+[the sign-off line from bdd-scenarios.md] / Unchanged — existing sign-off current
 
 ### Skill files updated
 - [file] — [what changed] / Already up to date
@@ -463,7 +548,7 @@ End every enhancement session with:
 
 Production bugs are the moment methodology gets skipped "just this once" — and the
 moment ghost behaviour is most often born. For a bug fix, this skill runs in a
-compressed form, but two steps are never dropped:
+compressed form with ONE stop, but two steps are never dropped:
 
 1. **Spec first, even under pressure.** Before touching the fix, correct or add the
    BDD scenario that the bug violates. Usually one scenario; if the existing
@@ -473,10 +558,18 @@ compressed form, but two steps are never dropped:
    for the bug's reason, then fix until it passes. The failing test is the proof the
    bug is understood; a fix without one is a guess that happened to work.
 
-Then, compressed: Phase 2a consequence questions only if the fix changes behaviour
-beyond the bug itself; Phase 6 ghost sweep scoped to the identifiers the fix
-touched; skill-file sync per Phase 3 (often nothing to change beyond the scenario
-from step 1). For a genuine emergency where even this is too slow, the minimum
+**The one stop** merges the briefing and the sign-off, sent once the failing test
+from step 2 has run: the routing line, the scenario diff (or "scenario already
+correct — code drift"), the failing test with the failure it shows, and the fix
+plan, in ONE message. The developer approves by running
+`npm run sign:scenarios -- <bc-name>` when the scenario changed, or with a plain
+"approved" when it did not. If the fix would change behaviour beyond the bug
+itself, it is not a bugfix: ask the consequence questions in that message, and the
+full two-stop flow applies from there.
+
+Then, compressed: Phase 6 ghost sweep scoped to the identifiers the fix touched;
+skill-file sync per Phase 3 (often nothing to change beyond the scenario from
+step 1). For a genuine emergency where even this is too slow, the minimum
 irreducible core is step 2 — and steps 1 and the sync happen **the same day**, as
 their own task, not "later".
 
@@ -493,13 +586,17 @@ creates the exact ghost behavior problem this skill exists to prevent.
 ### Tests must reflect the new reality
 
 A test that mocks a deleted method will fail at runtime even if it compiles. A test that
-asserts the old behaviour passing is a false green. Both must be fixed.
+asserts the old behaviour passing is a false green. Both must be fixed. And every
+behaviour the change removes keeps a test asserting its absence (Phase 5a) — the guard
+that stops it from coming back.
 
 ### Scope creep is a two-way risk
 
 Under-scope (missing a ripple effect) causes ghost behavior.
 Over-scope (touching unrelated code) risks regressions.
-When in doubt about whether something is in scope, ask — don't assume.
+When in doubt about whether something is in scope, ask at the next stop — don't assume.
+Doubt that arises after the sign-off is itself a stop: bring the revised plan back as
+a new sign-off (Phase 4).
 
 ### Change hygiene & git safety
 
@@ -511,9 +608,9 @@ that action. Full rules: `CLAUDE.md` § Change Hygiene & Git Safety.
 ### If the skill and the code disagree before the change starts
 
 The skill file is the truth. If Phase 0 reveals that the current code was already
-drifting from the skill (before this enhancement), flag it in the Ghost Behavior Report
-and get a decision from the user: fix the drift now (inline with this task) or log it
-as a separate task. Do not silently build on top of drifted code.
+drifting from the skill (before this enhancement), flag it in the Ghost Behavior Report;
+the briefing (Phase 2a) asks for the decision: fix the drift now (inline with this task)
+or log it as a separate task. Do not silently build on top of drifted code.
 
 ---
 

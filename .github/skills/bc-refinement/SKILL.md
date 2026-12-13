@@ -305,6 +305,13 @@ Gherkin specification. Must contain one `Feature:` block per significant capabil
 
 Scenarios must use ubiquitous language terms — never use raw column names or API field names in scenario text.
 
+**Sign-off.** Changed scenarios are a draft until the developer approves them. Show
+the scenario diff; the developer approves by running
+`npm run sign:scenarios -- <bc-name>` in their own terminal — never run it yourself.
+The fingerprint it records lets `npm run check:bdd -- --strict` reject any later
+unapproved edit, so a refinement that ends without the sign-off blocks the next push
+until it happens — say so in the session summary.
+
 ### 5d. `*-acl.md` files
 One file per external integration. Must contain:
 
@@ -367,6 +374,9 @@ End every session with a structured summary:
 
 ### What changed
 - [file]: [one-line description of change]
+
+### Scenario sign-off
+[the sign-off line] / Scenarios unchanged / AWAITING — run npm run sign:scenarios -- <bc-name>
 
 ### Open questions [OPEN]
 - [question]: deferred because [reason]

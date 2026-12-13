@@ -86,9 +86,15 @@ point it at the intake form: `/bc-bootstrap <name> — brief: docs/briefs/<name>
 product owner; leave unknowns as `?`, Claude will ask rather than guess. A filled
 example: `.github/skills/example-context/bc-brief.md`.)
 
-**`/bc-enhancement`** — the important moment is when Claude asks things like *"now
-that X exists, should the old way still happen?"* Answer carefully. Saying "keep
-both" without thinking is how the same job ends up running twice in two places.
+**`/bc-enhancement`** — Claude stops for you exactly twice. **The briefing** comes
+first: what it found in the code, and questions like *"now that X exists, should the
+old way still happen?"* Answer carefully. Saying "keep both" without thinking is how
+the same job ends up running twice in two places. **The sign-off** comes second: the
+scenario changes, the tests it will write first and the file-by-file plan, in one
+message. If you agree, approve by running `npm run sign:scenarios -- <area>`
+yourself — the line it writes is the record that a person approved the behaviour,
+so Claude never runs it. Claude then writes the tests, watches them fail, and
+implements until they pass — including tests proving the old behaviour is gone.
 If the change turns out to be a redesign (something a product owner would care
 about), Claude will run `/bc-refinement` first to agree the new design, then
 implement it.
@@ -113,13 +119,17 @@ If it breaks any of these, point it at `CLAUDE.md` § Change Hygiene & Git Safet
 Git hooks run the checks for you:
 
 - **On commit** (seconds): a quick type check.
-- **On push** (the full proof): lint, all tests, *"every scenario has a test"*
-  (`check:bdd`), and *"docs changed together with the code"* (`check:skill-sync`).
+- **On push** (the full proof): lint, all tests, *"every scenario has a test, and
+  the scenarios are still the ones you signed off"* (`check:bdd`), and *"docs
+  changed together with the code"* (`check:skill-sync`).
 
 When a check fails, the fix is almost always to just do the thing — add the missing
-test, update the doc. The escape tags (`[skill-sync: none]` for
-no-behaviour-change commits, `# covered-by:` for scenarios tested in another
-place) are legitimate but visible to reviewers — use them only when they're true.
+test, update the doc. A sign-off failure means the scenarios changed after you
+approved them: read the change, and run `npm run sign:scenarios -- <area>` if you
+agree with it. The escape tags (`[skill-sync: none]` for a no-behaviour-change
+commit — it covers only that commit; `# covered-by: <file>.spec ("<test title>")`
+for a scenario tested in another place — the check confirms that test exists) are
+legitimate but visible to reviewers — use them only when they're true.
 
 ## Good habits
 
@@ -158,7 +168,7 @@ place) are legitimate but visible to reviewers — use them only when they're tr
 | A feature area's docs | `.github/skills/<name>/` |
 | The worked example | `.github/skills/example-context/` + `src/example-context/` |
 | Blank docs-folder template + intake form | `.github/skills/_template/` |
-| Helper scripts | `scripts/` (`check:bdd` · `check:skill-sync` · `list:open` · `format:changed`) |
+| Helper scripts | `scripts/` (`check:bdd` · `check:skill-sync` · `sign:scenarios` · `list:open` · `format:changed`) |
 | Draft intake forms awaiting build | `docs/briefs/` (created by `/bc-decompose`) |
 
 ## Words you'll meet
@@ -168,6 +178,7 @@ place) are legitimate but visible to reviewers — use them only when they're tr
 | **Bounded context / BC** | One self-contained feature area: its own folder, docs and tests, owning one part of the business |
 | **Skill files** | A feature area's docs folder — Claude's memory of how it works |
 | **BDD scenarios** | Behaviour written as plain-English examples (Given / When / Then); tests are generated from them |
+| **Sign-off line** | The line at the top of a scenarios file saying who approved the behaviour, and when. You write it by running `npm run sign:scenarios`; any later change to the scenarios needs a new one |
 | **Ghost behaviour** | Old behaviour that should have been deleted but is still running alongside the new |
 | **BC brief** | A one-page intake form: what a new feature area should do, filled in with the product owner |
 | **BRD / PRD** | A requirements document from the product side |

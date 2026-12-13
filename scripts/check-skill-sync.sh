@@ -2,22 +2,33 @@
 #
 # check-skill-sync.sh — the sync rule, made mechanical.
 #
-# Fails when a bounded context's source changed but its skill folder did not, and
+# Fails when a bounded context's source changed but its specification did not, and
 # when an FE-facing BC's presentation layer changed but its frontend contract did
 # not. This is the mechanical teeth behind the rule in CLAUDE.md: "code and skill
 # docs move in the same task". It runs from the pre-push hook (.husky/pre-push) and
 # via `npm run check:skill-sync`; wire it into whichever CI the team adopts later.
 #
 # Usage:
-#   scripts/check-skill-sync.sh [<base-ref>]     # default base-ref: origin/main
+#   scripts/check-skill-sync.sh [<base-ref>]
 #
-# Overrides (put the tag in any commit message in the range):
-#   [skill-sync: none]  — the src changes are implementation details only
+# The branch is compared from its merge-base with the base ref: an explicit argument,
+# else $BASE_REF, else `base-ref` in .github/methodology.conf (default origin/main).
+#
+# What counts as "the specification changed": any file in .github/skills/<area>/
+# EXCEPT reviews/, agent-decisions.md and bc-brief.md. A saved review report, a
+# decision-log entry or the frozen intake brief does not describe current behaviour,
+# so it cannot stand in for a spec update.
+#
+# Overrides — put the tag in the message of the commit it applies to:
+#   [skill-sync: none]  — this commit's src changes are implementation details only
 #                         (null guards, renames, refactors); no behaviour changed.
-#   [fe-sync: none]     — the presentation changes do not alter the FE contract.
+#   [fe-sync: none]     — this commit's presentation changes leave the FE contract as is.
 #
-# The overrides are deliberate escape hatches, not silencers: they put the claim
-# "no behaviour changed" into the commit history where a reviewer can challenge it.
+# A tag exempts only the files ITS commit touched. A file also changed by an untagged
+# commit on the branch still needs its docs, so one honest "rename only" commit can
+# never wave through a behaviour change made elsewhere on the branch. The overrides
+# are deliberate escape hatches, not silencers: they put the claim "no behaviour
+# changed" into the commit history where a reviewer can challenge it.
 #
 # Two ways of knowing which feature area owns a file:
 #
@@ -30,6 +41,8 @@
 #        orders = src/controllers/orders/
 #        orders = src/services/order.service
 #        orders.fe = src/controllers/orders/     (changes here require the FE contract)
+#        orders.tests = test/integration/orders/ (its tests, when they live apart from
+#                                                  the code — read by check:bdd only)
 #
 #      When the map file exists, mapped prefixes are enforced against
 #      .github/skills/<area>/, the convention still applies to any src/<area>/ that
@@ -39,28 +52,59 @@
 
 set -euo pipefail
 
-BASE_REF="${1:-origin/main}"
+# shellcheck source=lib/base-ref.sh
+. "$(dirname "$0")/lib/base-ref.sh"
 
-if ! git rev-parse --verify --quiet "$BASE_REF" >/dev/null; then
-  echo "check-skill-sync: base ref '$BASE_REF' not found — skipping (first push?)"
+status=0
+resolve_base_ref "${1:-}" || status=$?
+if [ "$status" -eq 2 ]; then
+  echo "check-skill-sync: $BASE_REF_RESOLVED does not exist yet (first push of a new repository) — nothing to compare against, skipping"
   exit 0
+elif [ "$status" -ne 0 ]; then
+  echo "check-skill-sync: base ref '$BASE_REF_RESOLVED' (from $BASE_REF_SOURCE) not found."
+  echo "          Run 'git fetch', or fix base-ref in .github/methodology.conf."
+  exit 1
 fi
 
-MERGE_BASE="$(git merge-base "$BASE_REF" HEAD)"
+MERGE_BASE="$(git merge-base "$BASE_REF_RESOLVED" HEAD)"
 RANGE="$MERGE_BASE..HEAD"
-CHANGED="$(git diff --name-only "$RANGE")"
-COMMITS="$(git log --format=%B "$RANGE")"
 
-skip_skill=false
-skip_fe=false
-grep -q '\[skill-sync: none\]' <<<"$COMMITS" && skip_skill=true
-grep -q '\[fe-sync: none\]' <<<"$COMMITS" && skip_fe=true
+# Net change of the branch — what the PR will actually contain.
+CHANGED="$(git diff --name-only "$RANGE")"
+
+# Per-commit view, for the escape hatches: collect every file touched by at least
+# one commit WITHOUT the tag. --cc also attributes merge conflict resolutions.
+untagged_skill=""
+untagged_fe=""
+exempt_commits=""
+for sha in $(git rev-list "$RANGE"); do
+  msg="$(git log -1 --format=%B "$sha")"
+  files="$(git diff-tree --no-commit-id --name-only -r --cc "$sha")"
+  case "$msg" in
+    *"[skill-sync: none]"*) exempt_commits="$exempt_commits  $(git log -1 --format='%h %s' "$sha")"$'\n' ;;
+    *) untagged_skill="$untagged_skill$files"$'\n' ;;
+  esac
+  case "$msg" in
+    *"[fe-sync: none]"*) ;;
+    *) untagged_fe="$untagged_fe$files"$'\n' ;;
+  esac
+done
+
+# Files in the net change that at least one untagged commit touched.
+in_changed() { grep -Fx -f <(printf '%s\n' "$1" | sed '/^$/d') <<<"$CHANGED" || true; }
+CODE_SKILL="$(in_changed "$untagged_skill")"
+CODE_FE="$(in_changed "$untagged_fe")"
+
+# True when any line of stdin starts with the fixed string $1 (no regex surprises
+# from dots in map-file prefixes).
+starts_with() { awk -v p="$1" 'index($0, p) == 1 { found = 1; exit } END { exit !found }'; }
 
 failures=0
 MAP_FILE=".github/skill-map.conf"
 
 # ---------------------------------------------------------------------------
-# Which areas had code changes?  Two sources, merged and de-duplicated:
+# Which areas had code changes that need docs?  Two sources, merged and
+# de-duplicated:
 #   - map file entries (existing codebases whose layout is not by feature area)
 #   - convention: src/<area>/ where .github/skills/<area>/ exists
 # changed_areas / fe_areas hold one area name per line.
@@ -70,34 +114,34 @@ fe_areas=""
 
 if [ -f "$MAP_FILE" ]; then
   while IFS='=' read -r key prefix; do
-    key="$(echo "$key" | xargs)"       # trim
-    prefix="$(echo "$prefix" | xargs)"
+    key="$(echo "$key" | xargs)"              # trim
+    prefix="$(echo "$prefix" | awk '{print $1}')" # first token: a trailing note is not part of the path
     [ -z "$key" ] || [ -z "$prefix" ] && continue
-    case "$key" in \#*) continue ;; esac
+    case "$key" in \#* | *.tests) continue ;; esac
 
     if [[ "$key" == *.fe ]]; then
-      area="${key%.fe}"
-      if grep -q "^$prefix" <<<"$CHANGED"; then
-        fe_areas="$fe_areas$area"$'\n'
+      if starts_with "$prefix" <<<"$CODE_FE"; then
+        fe_areas="$fe_areas${key%.fe}"$'\n'
       fi
-    else
-      if grep -q "^$prefix" <<<"$CHANGED"; then
-        changed_areas="$changed_areas$key"$'\n'
-      fi
+    elif starts_with "$prefix" <<<"$CODE_SKILL"; then
+      changed_areas="$changed_areas$key"$'\n'
     fi
   done <"$MAP_FILE"
 fi
 
 # Convention pass. src/shared and root files are cross-cutting, no skill folder.
 # Without a map file, an unmapped src/ child is a hard warning (new BC without a
-# skill folder). With a map file present, unmapped children are legacy technical
-# folders (src/controllers/, src/services/, …) still awaiting adoption — skipped.
+# skill folder) — judged on the net change, so a tag cannot hide a new area.
+# With a map file present, unmapped children are legacy technical folders
+# (src/controllers/, src/services/, …) still awaiting adoption — skipped.
 conv="$(grep -oE '^src/[^/]+/' <<<"$CHANGED" | sort -u | sed 's|^src/||; s|/$||' || true)"
 for bc in $conv; do
   [ "$bc" = "shared" ] && continue
   if [ -d ".github/skills/$bc" ]; then
-    changed_areas="$changed_areas$bc"$'\n'
-    if grep -qE "^src/$bc/presentation/" <<<"$CHANGED"; then
+    if starts_with "src/$bc/" <<<"$CODE_SKILL"; then
+      changed_areas="$changed_areas$bc"$'\n'
+    fi
+    if starts_with "src/$bc/presentation/" <<<"$CODE_FE"; then
       fe_areas="$fe_areas$bc"$'\n'
     fi
   elif [ ! -f "$MAP_FILE" ]; then
@@ -116,10 +160,14 @@ for bc in $changed_areas; do
     continue
   }
 
-  if ! $skip_skill && ! grep -q "^\.github/skills/$bc/" <<<"$CHANGED"; then
-    echo "ERROR: code owned by '$bc' changed but .github/skills/$bc/ did not."
-    echo "          Update the area's skill files in the same PR, or — if these are"
-    echo "          implementation details only — add [skill-sync: none] to a commit message."
+  spec_changes="$(grep -E "^\.github/skills/$bc/" <<<"$CHANGED" |
+    grep -vE "^\.github/skills/$bc/(reviews/|agent-decisions\.md$|bc-brief\.md$)" || true)"
+  if [ -z "$spec_changes" ]; then
+    echo "ERROR: code owned by '$bc' changed but its specification in .github/skills/$bc/ did not."
+    echo "          (reviews/, agent-decisions.md and bc-brief.md do not count — they do not"
+    echo "          describe current behaviour.) Update SKILL.md / bdd-scenarios.md /"
+    echo "          domain-model.md / *-acl.md in the same PR, or — if a commit's changes are"
+    echo "          implementation details only — add [skill-sync: none] to THAT commit's message."
     failures=$((failures + 1))
   fi
 done
@@ -127,18 +175,23 @@ done
 # FE contract check: FE-facing code changed + a contract file exists for the area.
 for bc in $fe_areas; do
   contract="docs/frontend/$bc-api.integration.ts"
-  if [ -f "$contract" ] && ! $skip_fe && ! grep -q "^$contract$" <<<"$CHANGED"; then
+  if [ -f "$contract" ] && ! grep -qxF "$contract" <<<"$CHANGED"; then
     echo "ERROR: FE-facing code of '$bc' changed but $contract did not."
-    echo "          Update the FE contract in the same PR, or add [fe-sync: none]"
-    echo "          to a commit message if the API surface is unchanged."
+    echo "          Update the FE contract in the same PR, or add [fe-sync: none] to the"
+    echo "          message of the commit whose API surface is unchanged."
     failures=$((failures + 1))
   fi
 done
 
+if [ -n "$exempt_commits" ]; then
+  echo "check-skill-sync: exempted by [skill-sync: none] (reviewers: is each claim true?)"
+  printf '%s' "$exempt_commits"
+fi
+
 if [ "$failures" -gt 0 ]; then
   echo ""
-  echo "check-skill-sync: $failures failure(s). Code and skill docs move in the same task."
+  echo "check-skill-sync: $failures failure(s) against $BASE_REF_RESOLVED. Code and skill docs move in the same task."
   exit 1
 fi
 
-echo "check-skill-sync: OK"
+echo "check-skill-sync: OK (against $BASE_REF_RESOLVED)"

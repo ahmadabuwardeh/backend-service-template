@@ -7,7 +7,7 @@ description: >
   formatting churn. Behaviour-neutral by rule. Trigger phrases: "clean up your
   changes", "clean the diff", "remove unnecessary comments", "pre-review cleanup",
   "tidy the PR", "diff cleanup".
-argument-hint: "[<base-ref>, default origin/main]"
+argument-hint: "[<base-ref>, default: base-ref in .github/methodology.conf]"
 ---
 
 # /diff-cleanup — launcher

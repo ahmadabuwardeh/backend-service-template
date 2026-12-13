@@ -12,6 +12,13 @@
     paths, and the integration path (how an external system's response is handled).
   - Use ubiquitous language terms — never raw column names or API field names.
   - Comments (#) carry the WHY when a scenario asserts something non-obvious.
+  - A scenario asserted in another layer gets `# covered-by: <file>.spec ("<exact
+    test title>")` on a line after it; check:bdd verifies that the test exists.
+
+  Sign-off: once the developer approves these scenarios, they run
+  `npm run sign:scenarios -- <bc-name>`, which writes the sign-off line under the
+  title. Editing a scenario afterwards fails check:bdd until they sign again;
+  comments and annotations can change freely.
 
   See .github/skills/example-context/bdd-scenarios.md for a worked example.
 -->

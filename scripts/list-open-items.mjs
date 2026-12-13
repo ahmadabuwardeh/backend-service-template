@@ -23,12 +23,16 @@
  * ones go to be seen.
  *
  * Skipped: `.github/skills/_template/` (placeholders) and the process-skill
- * folders (`bc-*`) — their [OPEN] mentions are instructions, not items. Markers
- * wrapped in backticks (`[OPEN]`) are treated as prose about the convention.
+ * folders (`bc-*`) — their [OPEN] mentions are instructions, not items — and every
+ * `bc-brief.md` inside a skill folder: once bootstrapped, a brief is frozen
+ * provenance that is never edited again, so its tags could never be closed.
+ * bc-bootstrap carries each of its open questions into a living file (or closes it
+ * in agent-decisions.md); draft briefs under `docs/briefs/` are still scanned.
+ * Markers wrapped in backticks (`[OPEN]`) are treated as prose about the convention.
  */
 
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 const args = process.argv.slice(2);
 const ownerFilter = (() => {
@@ -62,6 +66,7 @@ const NON_BC_FOLDERS = new Set([
 const files = [...walk('.github/skills'), ...walk('docs')].filter((file) => {
   const skillFolder = file.match(/\.github\/skills\/([^/]+)\//)?.[1];
   if (skillFolder && NON_BC_FOLDERS.has(skillFolder)) return false;
+  if (skillFolder && basename(file) === 'bc-brief.md') return false;
   return !pathFilter || file.includes(pathFilter);
 });
 

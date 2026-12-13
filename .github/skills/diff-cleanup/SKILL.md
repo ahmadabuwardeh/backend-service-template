@@ -21,8 +21,9 @@ edit instead of explaining the code, debug statements that outlived their purpos
 commented-out alternatives kept "just in case", and formatting churn on lines the
 task never meant to touch. Reviewers pay for every line of it.
 
-**Input:** the current branch's diff against a base ref (default `origin/main`),
-plus uncommitted changes.
+**Input:** the current branch's diff against a base ref (default: `base-ref` in
+`.github/methodology.conf`, the same base the guardrail scripts use), plus
+uncommitted changes.
 **Output:** the same behaviour with a smaller, quieter diff — and a report of what
 was removed and what was deliberately kept.
 

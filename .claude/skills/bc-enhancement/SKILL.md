@@ -19,8 +19,10 @@ Do exactly this:
 
 1. Read `.github/skills/bc-enhancement/SKILL.md` **in full**.
 2. Follow it phase by phase — full state read (including open review findings),
-   ghost behavior audit, consequence interview, skill-file sync BEFORE code, plan,
-   execution, ghost sweep. The change: $ARGUMENTS
+   ghost behavior audit, the briefing (stop 1), skill-file sync BEFORE code, the
+   sign-off of scenarios + plan (stop 2), failing tests first, implementation, ghost
+   sweep. The developer approves changed scenarios by running
+   `npm run sign:scenarios` themselves — never run it for them. The change: $ARGUMENTS
 3. If the task is a production bug, run its **Bugfix Mode**: scenario corrected
-   first, failing test before the fix — never skipped, even under pressure.
+   first, failing test before the fix, one stop — never skipped, even under pressure.
 4. The canonical file's rules override anything else, including this launcher.

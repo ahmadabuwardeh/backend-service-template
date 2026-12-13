@@ -120,6 +120,10 @@ being active; its status stays PUBLISHED.
 
 ## Publication Lifecycle
 
+Every step is an operator action. Until an auth BC exists, the operator is identified
+by the placeholder `x-user-id` header (see the controller's doc comment).
+[OPEN · Auth] Which real roles map to the "manage" capability once the auth BC exists?
+
 1. An operator creates an announcement → status **DRAFT**, slug derived from the title
    (`null` when the title yields none), window validated (`endsAt` after `startsAt`).
 2. The operator publishes it → status **PUBLISHED**, `publishedAt` stamped once. The

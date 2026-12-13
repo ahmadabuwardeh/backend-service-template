@@ -65,7 +65,11 @@ intake form at `.github/skills/_template/bc-brief.md`. Look for it at
    permits two materially different implementations), and contradictions (between
    brief lines, or between the brief and what adjacent BCs own). Quote the brief
    line when asking.
-4. Carry the brief's `[OPEN · owner]` questions into the skill folder verbatim.
+4. Carry the brief's `[OPEN · owner]` questions verbatim into the living file where
+   their context lives (`SKILL.md`, an `*-acl.md`, `domain-model.md`); a question the
+   interview answers is closed instead, its answer logged in `agent-decisions.md`.
+   `npm run list:open` skips `bc-brief.md` inside skill folders — the brief is
+   frozen (step 5), so a tag left only there would be a question nobody can close.
 5. The brief stays in the skill folder as **provenance of what was asked for** —
    never update it later; the living spec is `SKILL.md` (drift there is
    `bc-refinement`'s job).
@@ -121,15 +125,23 @@ developer chooses. If none fire, state `Cohesion check passed` and continue.
 
 ### Phase 2a — Scenario Sign-off (hard gate)
 
-Present `bdd-scenarios.md` to the developer for explicit approval. Record the
-sign-off as a dated line at the top of the file:
+Present `bdd-scenarios.md` to the developer for explicit approval. The developer
+approves by running, in their own terminal:
 
 ```
-> Signed off: <name>, <YYYY-MM-DD>
+npm run sign:scenarios -- <bc-name>
 ```
 
-**Do not write any source code before this line exists.** If scenarios change later
-in the session, re-present the diff and update the sign-off line.
+It writes `> Signed off: <name>, <YYYY-MM-DD>, sha:<fingerprint>` at the top of the
+file. The fingerprint covers the behaviour (features, scenarios, steps, examples —
+not comments or `# covered-by:` annotations), so `npm run check:bdd -- --strict`
+rejects any later edit to the scenarios until the developer approves again. **Never
+run the command or write the line yourself** — it is the only evidence the gate
+happened.
+
+**Do not write any source code before the sign-off is current**
+(`npm run check:bdd -- <bc-name>` reports it). If scenarios change later in the
+session, re-present the diff and ask the developer to sign again.
 
 ---
 
@@ -169,7 +181,9 @@ deriving test cases from the signed-off scenarios:
 After each layer: run that layer's specs before moving on. After all layers:
 `npm run build`, `npm test`, lint, and `node scripts/check-bdd-coverage.mjs
 <bc-name> --strict` — annotate legitimately-elsewhere-covered scenarios with
-`# covered-by:` rather than silencing them.
+`# covered-by: <file>.spec ("<exact test title>")` rather than silencing them. The
+check verifies each annotation: the spec file must exist in this BC and the quoted
+title must be a real `it()`.
 
 ---
 
@@ -187,11 +201,13 @@ FE-facing" in Phase 1, state so and skip.
 Self-check, and report each item explicitly:
 
 1. Every business rule in `SKILL.md` has at least one scenario; every scenario has a
-   covering test (or a `# covered-by:` annotation naming where).
+   covering test (or a verified `# covered-by:` annotation), and the scenarios'
+   sign-off is current — `npm run check:bdd -- <bc-name> --strict` passes.
 2. Every port has a real adapter AND a stub; nothing imports an adapter outside the
    module file.
 3. Every external integration has its `*-acl.md`; every `[OPEN]` question has an
-   owner.
+   owner and lives in a living file, not only in `bc-brief.md` —
+   `npm run list:open -- <bc-name>` shows them all.
 4. No cross-BC contamination (nothing here exists solely to serve another BC) and no
    YAGNI ports (nothing here waits for a BC that doesn't exist).
 5. `CLAUDE.md` table updated; module imported; migration present; suite green.

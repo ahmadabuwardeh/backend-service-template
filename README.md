@@ -106,7 +106,8 @@ docs/
 .husky/                          git hooks — pre-commit: build+test · pre-push: bdd+skill-sync
 scripts/
   check-skill-sync.sh            teeth for "code and skill docs move together"
-  check-bdd-coverage.mjs         scenario ↔ test traceability (npm run check:bdd)
+  check-bdd-coverage.mjs         scenario ↔ test traceability + sign-off check (npm run check:bdd)
+  sign-scenarios.mjs             the developer's scenario approval (npm run sign:scenarios)
   list-open-items.mjs            the open-decisions queue (npm run list:open)
   format-changed.sh              diff-scoped formatting (npm run format:changed)
 src/

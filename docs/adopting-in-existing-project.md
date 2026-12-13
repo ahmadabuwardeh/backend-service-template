@@ -102,24 +102,31 @@ script entries from `package.json`. Then two adaptations:
 orders = src/controllers/orders/
 orders = src/services/order.service
 orders.fe = src/controllers/orders/
+orders.tests = test/orders/
 
 billing = src/controllers/billing/
 billing = src/services/billing
 ```
 
-With the map present, mapped code enforces the sync rule (code changed → skill folder
-changed in the same push, same escape hatches), `<area>.fe` lines bind FE-facing code
-to `docs/frontend/<area>-api.integration.ts`, unmapped legacy folders are **left
+With the map present, mapped code enforces the sync rule (code changed → its spec
+files changed in the same push, same escape hatches), `<area>.fe` lines bind FE-facing
+code to `docs/frontend/<area>-api.integration.ts`, `<area>.tests` lines tell
+`check:bdd` where an area's tests live when they are not beside its code (the sync
+check ignores them), unmapped legacy folders are **left
 alone** until you adopt them, and any new `src/<area>/` with a skill folder is
 enforced by convention automatically — so areas built later with `/bc-bootstrap`
 need no map entry.
 
 **Start `check:bdd` lenient, tighten per area.** On day one, scenarios exist only
 for the areas you documented in Phase 1, and their tests are whatever the project
-already had. Run `npm run check:bdd` (without `--strict`) in the pre-push hook first
-— it reports coverage without blocking. Switch to `--strict` once your documented
-areas have matching tests, using `# covered-by:` annotations for scenarios asserted
-in an existing integration suite. The gate should arrive as a ratchet, not a wall.
+already had. Keep `npm run check:bdd -- --strict` in the pre-push hook, and put
+`<!-- bdd-coverage: lenient -->` in each newly documented area's
+`bdd-scenarios.md`: a lenient area is reported (coverage and sign-off) but does not
+block the push. Delete the marker area by area once its tests match — using
+`# covered-by: <file>.spec ("<test title>")` annotations for scenarios asserted in an
+existing integration suite — and from then on that area is enforced. Areas built
+later with `/bc-bootstrap` never carry the marker. The gate arrives as a ratchet,
+not a wall.
 
 The rest of the gates need no adaptation: the pre-commit type check, the git-safety
 rules, `/diff-cleanup`, `[OPEN]` markers and `npm run list:open` (point it at your
@@ -171,6 +178,6 @@ Nobody ever scheduled "the great migration".
 | `/bc-bootstrap` | ✔ for new modules inside the old repo |
 | Session protocol, git safety, `/diff-cleanup`, `[OPEN]` / decision logs | ✔ as-is |
 | `check:skill-sync` | ✔ with `.github/skill-map.conf` |
-| `check:bdd` | ✔ lenient first, `--strict` as a per-area ratchet |
+| `check:bdd` | ✔ with the map file; a `lenient` marker per area, deleted as its tests catch up |
 | Four-layer slice & dependency rule | new code only — legacy adopts via ports, or never |
 | The template repo itself | not used — you copy its process, not its skeleton |

@@ -8,7 +8,7 @@
 # files changed since the base ref, plus staged, unstaged and untracked files.
 #
 # Usage:
-#   npm run format:changed              # base: origin/main
+#   npm run format:changed              # base: base-ref in .github/methodology.conf
 #   npm run format:changed -- <base>    # explicit base ref
 #
 # Repo-wide formatting remains available as `npm run format` — run it ONLY as its
@@ -16,12 +16,15 @@
 
 set -euo pipefail
 
-BASE="${1:-origin/main}"
+# shellcheck source=lib/base-ref.sh
+. "$(dirname "$0")/lib/base-ref.sh"
 
 COMMITTED=""
-if git rev-parse --verify --quiet "$BASE" >/dev/null; then
-  MERGE_BASE="$(git merge-base "$BASE" HEAD)"
+if resolve_base_ref "${1:-}"; then
+  MERGE_BASE="$(git merge-base "$BASE_REF_RESOLVED" HEAD)"
   COMMITTED="$(git diff --name-only "$MERGE_BASE"..HEAD)"
+else
+  echo "format-changed: base ref '$BASE_REF_RESOLVED' not available — formatting uncommitted files only"
 fi
 
 WORKING="$(git diff --name-only HEAD 2>/dev/null || true)"

@@ -41,7 +41,9 @@ was originally asked for; the living spec is always `SKILL.md`.
 5. Write `bdd-scenarios.md`: per capability — happy path, idempotency, boundaries,
    failure paths, integration path. Ubiquitous language only; no column names.
 6. **Human sign-off on the scenarios.** This is the quality gate — cheaper to fix a
-   wrong rule here than in code. Do not start implementation before it.
+   wrong rule here than in code. Do not start implementation before it. You approve
+   by running `npm run sign:scenarios -- <bc-name>`; the fingerprint it records makes
+   `check:bdd` fail if the scenarios change later without a new sign-off.
 7. Register the BC in the skill table in `CLAUDE.md`.
 
 ## 2. Build the vertical slice
@@ -87,8 +89,10 @@ keeping it in sync.
 - Run the whole suite: `npm run build`, `npm test`, `npm run test:e2e`, lint.
   Coverage on the new BC ≥80%.
 - Run `node scripts/check-bdd-coverage.mjs <bc-name> --strict` — every scenario needs
-  a covering test or an honest `# covered-by:` annotation naming where it is asserted.
-  The pre-push hook runs this too, so a gap blocks the push rather than shipping.
+  a covering test or an honest `# covered-by: <file>.spec ("<test title>")`
+  annotation naming where it is asserted (the check confirms that test exists), and
+  the sign-off must still match the scenarios. The pre-push hook runs this too, so a
+  gap blocks the push rather than shipping.
 - Re-read the skill files against the code you actually wrote — anything that drifted
   during implementation gets fixed **in the docs or in the code, now**, not later.
   (`check-skill-sync` — also on the pre-push hook — enforces that code and skills

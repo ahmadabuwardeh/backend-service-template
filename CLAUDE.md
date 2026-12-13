@@ -159,10 +159,12 @@ skill file, ACL doc, brief, or review report that raised them. There is delibera
 no central open-items file: it would drift from the tags within a week. The
 consolidated view is generated instead:
 
-- **`npm run list:open`** sweeps every skill folder, brief and review report and
-  prints the full queue grouped by file, with owners — plus filters
+- **`npm run list:open`** sweeps every skill folder, draft brief and review report
+  and prints the full queue grouped by file, with owners — plus filters
   (`-- --owner Product`, `-- <bc-name>`). Ownerless items are flagged: a question
-  nobody owns is a question nobody answers.
+  nobody owns is a question nobody answers. A bootstrapped BC's `bc-brief.md` is
+  skipped — it is frozen provenance, so `bc-bootstrap` carries its open questions
+  into the living files.
 - **Marker grammar:** `[OPEN · <owner>]` for real items; mentions of the convention
   in prose go in backticks (`` `[OPEN]` ``) so the sweep ignores them.
 - **Closing an item:** remove the tag AND log the conclusion in the BC's
@@ -280,20 +282,32 @@ The hooks are split by cost so nobody is tempted into `--no-verify`:
 — lint, unit tests, e2e smoke, and the two checks below. All are plain node/bash,
 host-agnostic; wire the same steps into whichever CI the team adopts later:
 
-- **`npm run check:skill-sync`** (`scripts/check-skill-sync.sh <base-ref>`, default
-  base `origin/main`) — fails when `src/<bc>/**` changed but
-  `.github/skills/<bc>/**` did not, and when an FE-facing BC's `presentation/`
-  changed without its `docs/frontend/<bc>-api.integration.ts`. Escape hatches,
-  placed in a commit message where a reviewer can challenge them:
-  `[skill-sync: none]` (implementation details only) and `[fe-sync: none]` (API
-  surface unchanged). A codebase whose layout is *not* `src/<bc>/` (adopting this
+- **`npm run check:skill-sync`** (`scripts/check-skill-sync.sh [<base-ref>]`) —
+  compares the branch against `base-ref` in `.github/methodology.conf` (a base ref
+  that does not exist is an error, never a silent pass). Fails when `src/<bc>/**`
+  changed but the BC's specification did not — any file in `.github/skills/<bc>/`
+  except `reviews/`, `agent-decisions.md` and `bc-brief.md`, which record work but
+  do not specify behaviour — and when an FE-facing BC's `presentation/` changed
+  without its `docs/frontend/<bc>-api.integration.ts`. Escape hatches, placed in a
+  commit message where a reviewer can challenge them: `[skill-sync: none]`
+  (implementation details only) and `[fe-sync: none]` (API surface unchanged). A tag
+  exempts only the files its own commit touched, and the check lists every exempted
+  commit for review. A codebase whose layout is *not* `src/<bc>/` (adopting this
   methodology in an existing project) declares area → path-prefix ownership in
   `.github/skill-map.conf` instead — see `docs/adopting-in-existing-project.md`.
 - **`npm run check:bdd -- --strict`** (`scripts/check-bdd-coverage.mjs`) — fails
-  when a scenario in a BC's `bdd-scenarios.md` has no matching test. A scenario
-  legitimately asserted in a different layer (an adapter failure policy, the e2e
-  suite) is annotated in the scenarios file with `# covered-by: <where>` — an
-  honest, reviewable claim, not a silencer.
+  when a scenario in a BC's `bdd-scenarios.md` has no matching test, or when the
+  scenarios changed after their sign-off. A scenario legitimately asserted in a
+  different layer (an adapter failure policy, the e2e suite) is annotated with
+  `# covered-by: <file>.spec ("<exact test title>")` — an honest, reviewable claim
+  that the check verifies (the spec must be one of that BC's test files, the title a
+  real test), not a silencer. The sign-off line
+  (`> Signed off: <name>, <date>, sha:<fingerprint>`) is written by the developer
+  running `npm run sign:scenarios -- <bc>` — never by an agent. Its fingerprint
+  covers the behaviour, not comments, so any edit to a scenario fails the check
+  until the developer approves again. An area whose scenarios carry
+  `<!-- bdd-coverage: lenient -->` is reported but not enforced — the adoption
+  ratchet in `docs/adopting-in-existing-project.md`.
 
 ---
 
@@ -430,6 +444,8 @@ Full process: `docs/release-process.md`
 **Key rules:**
 
 - Always branch from `staging`, never from `development`
+- Set `base-ref` in `.github/methodology.conf` to `origin/staging` — the guardrail
+  checks and `/diff-cleanup` compare a feature branch against it
 - PRs from feature branches target `development`
 - Merges are always standard merges — never squash, never cherry-pick
 - Branch naming: `feat/<TICKET-123>-description`, `fix/<TICKET-123>-description`,
@@ -529,7 +545,8 @@ code that reads `process.env.*`. A variable that exists in code but not in
 | Reference BC skill folder | `.github/skills/example-context/` |
 | New-BC skill folder template | `.github/skills/_template/` |
 | What-to-use-when scenario playbook | `docs/developer-guide.md` |
-| Guardrail & utility scripts (skill-sync, bdd coverage, open items, scoped format) | `scripts/` |
+| Guardrail & utility scripts (skill-sync, bdd coverage, scenario sign-off, open items, scoped format) | `scripts/` (shared helpers in `scripts/lib/`) |
+| Methodology settings (`base-ref` for the checks and `/diff-cleanup`) | `.github/methodology.conf` |
 | Draft BC briefs awaiting bootstrap (created by `bc-decompose`) | `docs/briefs/` |
 | Methodology rationale | `docs/methodology.md` |
 | New BC walkthrough | `docs/new-bounded-context.md` |
