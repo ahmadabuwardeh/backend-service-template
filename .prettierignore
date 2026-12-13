@@ -1,0 +1,5 @@
+# Markdown is hand-formatted. The repo-wide `npm run format` covers src/**/*.ts only,
+# and Prettier would strip the Given/When/Then indentation from every
+# bdd-scenarios.md. Ignoring it here keeps `npm run format:changed` and editor
+# format-on-save away from the docs.
+*.md
