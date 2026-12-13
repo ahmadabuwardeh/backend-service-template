@@ -1,5 +1,7 @@
 # Example Context (Announcements) — BDD Scenarios
 
+> Signed off: Ahmad Abuwardeh, 2026-12-13, sha:53fd00f85d2c
+
 These scenarios are the human-reviewed quality gate: the service's spec files assert
 exactly these behaviours, including every failure path. A branch in
 `announcement.service.ts` with no scenario here is unspecified; a scenario here with
