@@ -90,9 +90,10 @@ Three rules keep this honest:
 ## Phase 2 — Turn on the gates
 
 Copy from the template into your repo: `scripts/`, `.husky/`, the six process-skill
-folders under `.claude/skills/`, `.claude/templates/` and `.claude/methodology.conf`,
-`CLAUDE.md` (adapted — mark your own conventions with ⚙), and the relevant `npm run`
-script entries from `package.json`. Then two adaptations:
+folders under `.claude/skills/`, `.claude/templates/`, `.claude/methodology.conf`,
+`.claude/hooks/` and `.claude/settings.json` (merged into any Claude Code settings the
+repo already has), `CLAUDE.md` (adapted — mark your own conventions with ⚙), and the
+relevant `npm run` script entries from `package.json`. Then two adaptations:
 
 **Tell the sync check where each area lives.** By convention the check assumes
 `src/<area>/**` ↔ `.claude/skills/<area>/**`. Your orders code lives in

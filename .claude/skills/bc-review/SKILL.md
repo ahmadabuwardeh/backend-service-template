@@ -45,8 +45,8 @@ If the BC or mode is unclear, ask one focused question using the question tool.
 6. A test asserting behavior is evidence of intent and regression protection, not proof that all
    runtime paths are safe.
 7. Do not report style, naming, or speculative architecture preferences.
-8. Prioritize correctness, security, data isolation, financial duplication, and recoverability.
-9. Never expose credentials, tokens, PII, domain fulfilment secrets, or raw sensitive log
+8. Prioritize correctness, security, data isolation, duplicated side effects, and recoverability.
+9. Never expose credentials, tokens, PII, other domain secrets, or raw sensitive log
    contents in the report.
 10. Do not edit skill or source files during either review phase. The single write
     this skill ever performs is persisting its own report to
@@ -212,7 +212,7 @@ Check for:
 - Duplicate, orphan, retry, and reconciliation metrics
 - Security and state-transition audit records
 - Alerting versus expected unsupported behavior
-- Log redaction requirements for tokens, credentials, PII, and fulfilment secrets
+- Log redaction requirements for tokens, credentials, PII, and other domain secrets
 - Retention and erasure requirements for persisted audit/PII data
 
 ### Phase 1 evidence and severity
@@ -220,7 +220,8 @@ Check for:
 Use:
 
 - **Critical** — plausible cross-tenant or cross-user disclosure, unauthorized sensitive access,
-  duplicate financial fulfilment, or unrecoverable integrity loss
+  a duplicated irreversible side effect (a double charge, a second delivery), or
+  unrecoverable integrity loss
 - **High** — likely production failure, orphaned external state, material contract break, or no
   operational traceability
 - **Medium** — meaningful edge case, ambiguity, or inconsistency with bounded impact

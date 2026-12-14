@@ -36,10 +36,14 @@ get started.
 
 ## Talking to Claude
 
-Start Claude Code at the repo root. Before any work, it asks you **two questions**:
-did anyone change code by hand since the last session, and does today's work affect
-the frontend? Answer them honestly — they exist to keep the docs true. (If it
-doesn't ask, tell it to follow the Session Start Protocol in `CLAUDE.md`.)
+Start Claude Code at the repo root. Before any work, Claude checks what changed
+since its last turn ended — hand edits, merges, another session's work — and shows
+you each change classified: a detail, or a behaviour change whose docs it will
+update first. Correct it where it's wrong; this is what keeps the docs true. You
+don't have to remember anything: a hook in `.claude/settings.json` keeps the
+record. (On a fresh clone there is no record yet, so the first session asks you
+instead. If it says nothing at all, tell it to follow the Session Start Protocol in
+`CLAUDE.md`.)
 
 Then pick a command from the table below and type it with a short description.
 Claude runs the whole process and **stops at the points where your approval is
@@ -93,9 +97,11 @@ first: what it found in the code, and questions like *"now that X exists, should
 old way still happen?"* Answer carefully. Saying "keep both" without thinking is how
 the same job ends up running twice in two places. **The sign-off** comes second: the
 scenario changes, the tests it will write first and the file-by-file plan, in one
-message. If you agree, approve by running `npm run sign:scenarios -- <area>`
-yourself — the line it writes is the record that a person approved the behaviour,
-so Claude never runs it. Claude then writes the tests, watches them fail, and
+message. If you agree, approve by running `npm run sign:scenarios -- <area>` in
+your own terminal: it shows the scenario changes since your last sign-off and asks
+you to confirm. The line it writes is the record that a person approved the
+behaviour, so Claude never runs it — a hook stops it if it tries. Claude then
+writes the tests, watches them fail, and
 implements until they pass — including tests proving the old behaviour is gone.
 If the change turns out to be a redesign (something a product owner would care
 about), Claude will run `/bc-refinement` first to agree the new design, then
@@ -105,9 +111,10 @@ implement it.
 
 ## The rules Claude follows (hold it to them)
 
-- **It never touches git without your approval.** No commit, push, rebase, or
-  merge on its own — it shows you the changes and a suggested commit message, and
-  waits for you to say go.
+- **It never touches git without your approval.** No commit, push, pull, rebase,
+  merge, or anything that throws work away on its own — it shows you the changes
+  and a suggested commit message, and waits for you to say go. Claude Code also
+  asks you before running any of these (rules in `.claude/settings.json`).
 - **It only touches files related to the task.** Formatting runs on changed files
   only (`npm run format:changed`) — a PR full of reformatted unrelated files is a
   bug in the process, not a favour.
@@ -127,8 +134,8 @@ Git hooks run the checks for you:
 
 When a check fails, the fix is almost always to just do the thing — add the missing
 test, update the doc. A sign-off failure means the scenarios changed after you
-approved them: read the change, and run `npm run sign:scenarios -- <area>` if you
-agree with it. The escape tags (`[skill-sync: none]` for a no-behaviour-change
+approved them: run `npm run sign:scenarios -- <area>`, which shows you the change
+and asks whether you approve it. The escape tags (`[skill-sync: none]` for a no-behaviour-change
 commit — it covers only that commit; `# covered-by: <file>.spec ("<test title>")`
 for a scenario tested in another place — the check confirms that test exists) are
 legitimate but visible to reviewers — use them only when they're true.
@@ -153,8 +160,8 @@ legitimate but visible to reviewers — use them only when they're true.
   check and the scenario approval — the two cheapest moments to catch a mistake.
 - **Rubber-stamping the scenario approval.** It's the quality gate for everything
   generated afterwards. Read it like you'd review a contract.
-- **Skipping the two opening questions** because "nothing changed". The check
-  exists because that's occasionally wrong, cheap to catch, and expensive to miss.
+- **Waving through the opening change check** because "nothing important
+  changed". That's occasionally wrong, cheap to catch, and expensive to miss.
 
 ## Where things live
 
@@ -171,6 +178,7 @@ legitimate but visible to reviewers — use them only when they're true.
 | The worked example | `.claude/skills/example-context/` + `src/example-context/` |
 | Blank docs-folder template + intake form | `.claude/templates/bounded-context/` |
 | Helper scripts | `scripts/` (`check:bdd` · `check:skill-sync` · `sign:scenarios` · `list:open` · `format:changed`) |
+| Claude Code's rules for this repo (git approvals, the change check) | `.claude/settings.json` + `.claude/hooks/` |
 | Draft intake forms awaiting build | `docs/briefs/` (created by `/bc-decompose`) |
 
 ## Words you'll meet
@@ -180,7 +188,7 @@ legitimate but visible to reviewers — use them only when they're true.
 | **Bounded context / BC** | One self-contained feature area: its own folder, docs and tests, owning one part of the business |
 | **Skill files** | A feature area's docs folder — Claude's memory of how it works |
 | **BDD scenarios** | Behaviour written as plain-English examples (Given / When / Then); tests are generated from them |
-| **Sign-off line** | The line at the top of a scenarios file saying who approved the behaviour, and when. You write it by running `npm run sign:scenarios`; any later change to the scenarios needs a new one |
+| **Sign-off line** | The line at the top of a scenarios file saying who approved the behaviour, and when. You write it by running `npm run sign:scenarios` in your own terminal, which shows what changed and asks you to confirm; any later change to the scenarios needs a new one |
 | **Ghost behaviour** | Old behaviour that should have been deleted but is still running alongside the new |
 | **BC brief** | A one-page intake form: what a new feature area should do, filled in with the product owner |
 | **BRD / PRD** | A requirements document from the product side |

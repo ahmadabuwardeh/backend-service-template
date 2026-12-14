@@ -21,8 +21,11 @@ methodology, not just a folder layout. Cloning this gives you:
   Claude loads it when a task touches that BC.
 - **Change hygiene & git safety** — the agent formats only its own changes
   (`format:changed`), cleans its diff before review (`/diff-cleanup`), and takes no
-  git action (commit/rebase/merge/push/branch sync) without explicit per-action
-  approval.
+  git action (commit/push/pull/rebase/merge, branch creation or deletion, anything
+  that discards work) without explicit per-action approval. `.claude/settings.json`
+  backs the rules: Claude Code asks before running those git commands, a hook
+  refuses the scenario sign-off to the agent, and the session protocol's drift
+  report lists the changes made outside agent turns.
 - **A bounded-context structure with one worked reference BC** —
   `src/example-context/` is a small but complete vertical slice (domain → application
   → infrastructure → presentation, with passing tests at every layer) whose skill
@@ -95,6 +98,8 @@ docs/
   frontend/                      per-BC FE integration contracts
 .claude/
   methodology.conf               base-ref for the guardrail checks and /diff-cleanup
+  settings.json                  Claude Code settings: ask rules for git actions, hook wiring
+  hooks/                         drift report (session protocol) · sign-off guard
   skills/                        each folder is a skill and a slash command
     bc-decompose/                process skill: BRD → context map → per-BC briefs
     bc-bootstrap/                process skill: create a new BC from scratch
@@ -107,7 +112,7 @@ docs/
     bounded-context/             the shape a new BC's skill folder must take
 .github/
   pull_request_template.md       the PR checklist GitHub pre-fills
-.husky/                          git hooks — pre-commit: build+test · pre-push: bdd+skill-sync
+.husky/                          git hooks — pre-commit: typecheck · commit-msg: commitlint · pre-push: lint, unit, e2e, bdd, skill-sync
 scripts/
   check-skill-sync.sh            teeth for "code and skill docs move together"
   check-bdd-coverage.mjs         scenario ↔ test traceability + sign-off check (npm run check:bdd)

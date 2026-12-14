@@ -46,14 +46,16 @@ was originally asked for; the living spec is always `SKILL.md`.
    failure paths, integration path. Ubiquitous language only; no column names.
 6. **Human sign-off on the scenarios.** This is the quality gate — cheaper to fix a
    wrong rule here than in code. Do not start implementation before it. You approve
-   by running `npm run sign:scenarios -- <bc-name>`; the fingerprint it records makes
+   by running `npm run sign:scenarios -- <bc-name>` in your own terminal — it shows
+   the scenarios and asks you to confirm; the fingerprint it records makes
    `check:bdd` fail if the scenarios change later without a new sign-off.
 7. Register the BC in the skill table in `CLAUDE.md`.
 
 ## 2. Build the vertical slice
 
-Work in dependency order, tests derived from the approved scenarios at each layer
-(the per-layer table in `CLAUDE.md` § Unit Testing Standards is the checklist):
+Work in dependency order, test-first at each layer: write the layer's specs from the
+approved scenarios, watch them fail, then implement until they pass (the per-layer
+table in `CLAUDE.md` § Unit Testing Standards is the checklist):
 
 1. **`domain/`** — enums (transitions as comments), type aliases, true VOs (invariants
    throw plain `Error`s), pure utils, then the ports: the repository port (record
@@ -85,8 +87,8 @@ Work in dependency order, tests derived from the approved scenarios at each laye
 
 Create `docs/frontend/<bc-name>-api.integration.ts` per `docs/frontend-contracts.md`:
 header block, who-can-access, behavioural notes, enums, DTOs, thin client. Link it
-from the BC's `SKILL.md`. From then on, session start protocol question 2 governs
-keeping it in sync.
+from the BC's `SKILL.md`. From then on, every task that changes its API surface
+updates it (`CLAUDE.md` § Frontend contracts are part of the plan).
 
 ## 4. Close the loop
 

@@ -48,87 +48,67 @@ is restored from a verified state instead of re-derived from the code.
 
 ## Session Start Protocol
 
-**At the start of every session, before doing any work, ask the developer these
-questions in order.**
+Code and skill docs must never drift, and the usual way they do is a change made
+outside an agent session: a hand edit, a teammate's merge, another session's work.
+So every session starts by finding those changes and bringing the specs up to date
+before any new work.
+
+**The drift report.** Nobody has to remember what changed. Hooks in
+`.claude/settings.json` (`.claude/hooks/drift-report.mjs`) snapshot the working tree
+at the end of every agent turn. At session start, and at the next prompt whenever
+something changed, they add a report to your context: the files changed since the
+last turn ended (committed or not), the commits made since, and the one
+`git diff <before> <after>` that shows all of it.
+
+- **"Nothing changed outside agent turns"** → proceed.
+- **A list of changes** → before any new work:
+  1. **Read the diff** the report names — not only the developer's account of it.
+     Commits marked `[on remote]` were pushed, so their author's pre-push checks
+     already ran: skim them.
+  2. **Classify each change:**
+     - **Implementation detail** (null guard, rename, refactor, comment) → note it, no
+       doc update needed.
+     - **Behavioural change** (new condition, new rule, new edge case, new API
+       contract) → update the relevant BC skill file (`SKILL.md`, `bdd-scenarios.md`,
+       `domain-model.md`, etc.) before any new work; a changed scenario needs the
+       developer's sign-off as usual.
+  3. **Confirm the sync** with the developer: show the classification in a short list
+     before moving on.
+
+  Uncommitted changes are classified the same way; nothing stops for them. Before you
+  edit a file that has some, ask the developer to commit them, so your own diff stays
+  reviewable.
+- **No report, or "no earlier agent turn is recorded"** (a fresh clone, or the hooks
+  not loaded) → ask the question the report normally answers: *"Has any code been
+  changed outside an agent session since your last one?"* If yes, get the first
+  commit involved (`git log --oneline -10` helps) and classify `git diff <hash>^`,
+  which includes uncommitted changes, the same way.
 
 > **⚙ Team convention (mechanics, not intent).** The intent of this protocol —
-> *code and skill docs must never drift* — is methodology. The mechanics below assume
-> git with a remote branch. A project on a different workflow keeps the questions and
-> replaces the git commands: whatever your VCS, you need (a) a way to enumerate
-> changes made outside agent sessions since the last sync, and (b) a hard rule that
-> unsynced changes are classified before new work starts.
+> *code and skill docs must never drift* — is methodology. The mechanics (Claude Code
+> hooks over git) are not: another agent or VCS keeps the intent and replaces them, as
+> long as it has (a) a way to list the changes made outside agent sessions since the
+> last one, and (b) a rule that they are classified before new work starts.
 
-### 1. Manual code changes
+### Frontend contracts are part of the plan
 
-> "Have there been any manual code changes made directly (outside of an agent session)
-> since our last session?"
-
-#### If the developer says YES:
-
-1. **Require a commit hash** — the hash of the first commit that contains the manual
-   changes. All commits from that hash to `HEAD` are in scope.
-   - Run `git log --oneline -10` and show the output to help the developer identify the
-     correct hash.
-   - **Hard boundary: if no commit hash is provided, do not proceed.** Ask the developer
-     to commit any uncommitted changes first, then provide the hash.
-2. **Inspect the diff** — run `git diff <hash>^..HEAD` to see exactly what changed. Do
-   not rely solely on the developer's description.
-3. **Classify each change:**
-   - **Implementation detail** (null guard, rename, refactor, comment) → note it, no doc
-     update needed.
-   - **Behavioral change** (new condition, new rule, new edge case, new API contract) →
-     update the relevant BC skill file (`SKILL.md`, `bdd-scenarios.md`,
-     `domain-model.md`, etc.) before proceeding with any new work.
-4. **Confirm sync is complete** before moving on.
-
-#### If the developer says NO:
-
-1. **Check for uncommitted changes** — run `git status` to verify the working tree is
-   clean.
-   - **Hard boundary: if uncommitted changes are detected, do not proceed.** Ask the
-     developer to commit them first, then re-answer the opening question.
-2. **Check for unpushed local commits** — run `git log origin/<current-branch>..HEAD
-   --oneline` to see if any committed-but-not-yet-pushed commits exist.
-   - If unpushed commits are found, show them to the developer and ask whether they
-     contain manual changes that need to be classified before proceeding.
-   - If the developer confirms they are agent-session commits (not manual), accept and
-     proceed.
-3. If the working tree is clean and there are no unreviewed unpushed commits, accept the
-   confirmation and proceed.
-
-### 2. Frontend integration impact
-
-After question 1 is resolved, ask:
-
-> "Will the change you are about to make affect the frontend integration
-> (`docs/frontend/*.integration.ts`)?"
-
-#### If the developer says YES:
-
-Apply this for the rest of the session (do not re-ask before every edit unless the work
-scope clearly changes):
-
-- **Existing API surface changed** (request/response shape, auth, status codes,
-  permissions, new/removed fields on an endpoint already documented) → update the
-  matching file under `docs/frontend/` in the same task so FE contracts never go stale.
-- **New BC / new FE-facing API surface** → create a new
-  `docs/frontend/<bc>-api.integration.ts` following the existing pattern (header
-  comments, permissions, behavioural notes, enums, DTOs, thin `request`-based client
-  helpers — see `docs/frontend-contracts.md`). Link it from the BC `SKILL.md` Related
-  Context Files and from the BC skill table below.
-- **Hard boundary:** do not mark the task complete until the FE integration doc is
-  created or updated to match the change.
-
-#### If the developer says NO:
-
-Do **not** create or edit any file under `docs/frontend/` this session.
+When a task changes an FE-facing BC's API surface — request/response shape, auth,
+status codes, permissions, fields on an endpoint already documented — its plan lists
+the matching update under `docs/frontend/`, and the task is not complete until the
+contract matches. A new FE-facing BC or surface gets a new
+`docs/frontend/<bc>-api.integration.ts` following the existing pattern (header
+comments, permissions, behavioural notes, enums, DTOs, thin `request`-based client
+helpers — see `docs/frontend-contracts.md`), linked from the BC `SKILL.md` Related
+Context Files and from the BC skill table below. A task that leaves the API surface
+alone leaves `docs/frontend/` alone. `check:skill-sync` backs the rule: a push that
+changes an FE-facing BC's `presentation/` without its contract fails.
 
 ### Why this protocol exists
 
 Minor manual changes are a legitimate part of the workflow — not every fix needs a full
 BDD cycle. But the agent's context (skill files, BDD scenarios) must always reflect the
-actual code. Asking about frontend impact up front binds FE contract sync to the same
-session gate so docs do not silently diverge from API work.
+actual code, and the change nobody mentions is the one that drifts — so the protocol
+reads changes from git, not from memory.
 
 ### Agent decisions log
 
@@ -195,14 +175,17 @@ anything worth fixing outside the task's scope becomes its own task.
 
 ### 2. Git actions require the developer's explicit approval
 
-The agent **never runs** `git commit`, `push`, `rebase`, `merge`, branch
-creation/deletion/sync, `reset`, or `stash drop` on its own initiative — each such
-action happens only after the developer approves it **in that session, for that
-action**. The working pattern: finish the work, show `git status` and the diff
-summary, propose a Conventional Commit message, and **stop**. "Commit it" from the
-developer is the trigger; a task description that merely implies committing is not.
-(Read-only git — `status`, `diff`, `log`, `merge-base` — needs no approval; the
-session protocol and the check scripts depend on it.)
+The agent **never runs** `git commit`, `push`, `pull`, `rebase`, `merge`, branch
+creation/deletion, or anything that discards work (`reset`, `restore`, `clean`,
+`stash drop`) on its own initiative — each such action happens only after the
+developer approves it **in that session, for that action**. The working pattern:
+finish the work, show `git status` and the diff summary, propose a Conventional
+Commit message, and **stop**. "Commit it" from the developer is the trigger; a task
+description that merely implies committing is not. `.claude/settings.json` holds
+these commands as `ask` rules, so Claude Code stops for approval before running them
+even where other commands are pre-approved. (Read-only git — `status`, `diff`,
+`log`, `merge-base` — needs no approval; the drift report and the check scripts
+depend on it.)
 
 ### 3. Clean your own diff before review
 
@@ -312,9 +295,12 @@ host-agnostic; wire the same steps into whichever CI the team adopts later:
   that the check verifies (the spec must be one of that BC's test files, the title a
   real test), not a silencer. The sign-off line
   (`> Signed off: <name>, <date>, sha:<fingerprint>`) is written by the developer
-  running `npm run sign:scenarios -- <bc>` — never by an agent. Its fingerprint
-  covers the behaviour, not comments, so any edit to a scenario fails the check
-  until the developer approves again. An area whose scenarios carry
+  running `npm run sign:scenarios -- <bc>` in their own terminal: it shows the
+  scenario changes since the last sign-off, asks them to confirm, and will not run
+  without an interactive terminal. An agent never runs it, and a PreToolUse hook
+  (`.claude/hooks/guard-sign-off.mjs`) refuses the command if one tries. Its
+  fingerprint covers the behaviour, not comments, so any edit to a scenario fails the
+  check until the developer approves again. An area whose scenarios carry
   `<!-- bdd-coverage: lenient -->` is reported but not enforced — the adoption
   ratchet in `docs/adopting-in-existing-project.md`.
 
@@ -343,11 +329,9 @@ reads the ones still `Open`, and statuses are updated in the same task as a fix.
 `/bc-enhancement`, `/bc-review`, `/diff-cleanup`. The file in the table is the whole
 skill — one copy, so changing the process means editing that file and nothing else.
 
-> **Frontend integration docs:** Follow Session Start Protocol question 2. Do not
-> invent a mid-task ask — use the developer's session answer (yes → keep
-> `docs/frontend/*.integration.ts` in sync; no → leave those files alone). If work
-> scope changes mid-session in a way that could newly affect FE contracts, re-ask
-> question 2 once before touching them.
+> **Frontend integration docs:** every process skill's plan follows § Frontend
+> contracts are part of the plan — it lists the contract update whenever the task
+> changes an FE-facing API surface, and leaves `docs/frontend/` alone otherwise.
 
 ---
 
@@ -450,8 +434,8 @@ it('publish should throw Conflict when the announcement is archived', async () =
 
 > **⚙ Team convention.** This whole section (and `docs/release-process.md`) encodes a
 > three-tier trunk model with Bitbucket and a Jira-keyed ticket scheme. Adapt it to
-> your host and tracker; keep *some* written branch policy, because the session start
-> protocol leans on a well-defined remote.
+> your host and tracker; keep *some* written branch policy, because the guardrail
+> checks and `/diff-cleanup` compare against a well-defined base ref.
 
 Full process: `docs/release-process.md`
 
@@ -564,6 +548,8 @@ code that reads `process.env.*`. A variable that exists in code but not in
 | What-to-use-when scenario playbook | `docs/developer-guide.md` |
 | Guardrail & utility scripts (skill-sync, bdd coverage, scenario sign-off, open items, scoped format) | `scripts/` (shared helpers in `scripts/lib/`) |
 | Methodology settings (`base-ref` for the checks and `/diff-cleanup`) | `.claude/methodology.conf` |
+| Claude Code settings — `ask` rules for git actions, hook wiring | `.claude/settings.json` |
+| Hooks — drift report for the Session Start Protocol, sign-off guard | `.claude/hooks/` |
 | Draft BC briefs awaiting bootstrap (created by `bc-decompose`) | `docs/briefs/` |
 | Methodology rationale | `docs/methodology.md` |
 | New BC walkthrough | `docs/new-bounded-context.md` |

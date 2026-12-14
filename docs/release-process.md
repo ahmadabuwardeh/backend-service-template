@@ -2,9 +2,10 @@
 
 > **⚙ Team convention.** This encodes a three-tier trunk model (Bitbucket + a
 > Jira-keyed ticket scheme in the source project). Adapt branch names, host and ticket
-> prefix to your team — but keep a written policy: the Session Start Protocol in
-> `CLAUDE.md` depends on a well-defined remote to diff against. `<TICKET-123>` below
-> stands for your tracker's ticket id.
+> prefix to your team — but keep a written policy: the guardrail checks and
+> `/diff-cleanup` compare branches against a well-defined base ref
+> (`.claude/methodology.conf`). `<TICKET-123>` below stands for your tracker's ticket
+> id.
 
 ## Branch Structure
 

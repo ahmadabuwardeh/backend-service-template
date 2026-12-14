@@ -60,10 +60,11 @@ own retry/caching/error-surface policy in one place.
 
 ## The sync rule — what keeps all of this honest
 
-Question 2 of the Session Start Protocol (`CLAUDE.md`) asks up front whether the
-session's work affects FE integration, and binds the contract update to the same
-task: **an API change is not complete until its contract file matches.** The PR
-template repeats it as a checklist item.
+`CLAUDE.md` § Frontend contracts are part of the plan binds the contract update to
+the task that changes the API: its plan lists the update, and **an API change is not
+complete until its contract file matches.** `check:skill-sync` fails a push that
+changes an FE-facing BC's `presentation/` without its contract, and the PR template
+repeats the rule as a checklist item.
 
 Without that rule this pattern degrades into a folder of stale files that are worse
 than nothing — an FE developer trusting a stale contract ships a bug with total

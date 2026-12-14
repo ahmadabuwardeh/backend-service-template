@@ -341,18 +341,20 @@ Send ONE message, in this order, then wait:
 End the message with how to answer:
 
 ```
-To approve, run in your terminal:  npm run sign:scenarios -- <bc-name>
-(Claude Code CLI: type  ! npm run sign:scenarios -- <bc-name>  at the prompt)
+To approve, run in your own terminal:  npm run sign:scenarios -- <bc-name>
+It shows the scenario changes since your last sign-off and asks you to confirm.
 To change anything, tell me what — I'll revise and show the diff again.
 ```
 
 When the scenarios did not change and their sign-off is current, a plain "approved"
 is enough.
 
-**Never run `sign:scenarios` yourself.** Running it is the developer's approval: the
-line it writes is the only evidence the gate happened, and its fingerprint makes
-`check:bdd --strict` reject any later edit to the scenarios until the developer
-approves again. If the developer approves in words instead, ask them to run it.
+**Never run `sign:scenarios` yourself** — a PreToolUse hook refuses it, and the
+script will not run without an interactive terminal. Running it is the developer's
+approval: the line it writes is the only evidence the gate happened, and its
+fingerprint makes `check:bdd --strict` reject any later edit to the scenarios until
+the developer approves again. If the developer approves in words instead, ask them
+to run it.
 Confirm the sign-off is current with `npm run check:bdd -- <bc-name>` before Phase 5.
 Never change a version after showing it for sign-off — revise, show the diff again,
 and wait again.

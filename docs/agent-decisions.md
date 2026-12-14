@@ -71,3 +71,63 @@ BC spec folders live?
   because a BC's folder name is now also a slash command.
 
 > Promoted to CLAUDE.md on 2026-12-13
+
+## The session protocol runs on a drift report, and the agent's rules on settings (2026-12-14)
+
+**Asked:** The second whole-approach review found the rules that guard the process
+enforced by nothing but the agent reading `CLAUDE.md`: the two session-start
+questions, "no git action without approval", "never run the sign-off". It also found
+that `bc-bootstrap` let a layer's tests be written after its code. CI belongs to
+DevOps for now, so whatever enforcement is possible has to live in the repo. How much
+of it can be made mechanical?
+
+**Findings:**
+
+- Question 1 relied on the developer remembering every change made outside an agent
+  session and naming the first commit that held it, and uncommitted changes stopped
+  the session outright. The change nobody remembers is the one that drifts.
+- Claude Code hooks can do the remembering: a Stop hook can snapshot the working tree
+  at the end of every turn as a git tree (written through a throwaway index, so the
+  real index and refs stay untouched), and SessionStart and UserPromptSubmit hooks can
+  report what changed since — committed or not — with one `git diff` that shows all of
+  it.
+- Question 2 (does this session's work affect the frontend?) was asked before any plan
+  existed, and a "no" forbade `docs/frontend/` edits for the whole session even when
+  the work later changed an API. Whether a task changes an FE-facing surface is known
+  when its plan is written, and `check:skill-sync` already fails a push that changes
+  an FE-facing `presentation/` without its contract.
+- `ask` permission rules make Claude Code stop for approval before a matching command,
+  even where other commands are pre-approved.
+- A PreToolUse hook can refuse a command by its text, but cannot tell a run of the sign
+  command from a mention of it (a commit message, a heredoc), so it refuses both; the
+  Edit tool is the route for text that only mentions it.
+- The sign script wrote the sign-off line without showing what was being approved, and
+  ran from a pipe as readily as from a keyboard.
+
+**Decision/Action:**
+
+- The Session Start Protocol runs on a drift report (`.claude/hooks/drift-report.mjs`,
+  wired in `.claude/settings.json`). The agent reads the diff it names, classifies each
+  change and confirms the classification with the developer; without a report (a
+  fresh clone, hooks not loaded) it asks the question the report answers. Uncommitted
+  changes no longer stop the session: the developer is asked to commit them before
+  the agent edits those files.
+- The frontend question moved into the plan: a task that changes an FE-facing API
+  surface lists the `docs/frontend/` update and is not complete until the contract
+  matches (`CLAUDE.md` § Frontend contracts are part of the plan).
+- `.claude/settings.json` holds `ask` rules for commit, push, pull, merge, rebase,
+  cherry-pick, revert, reset, restore, clean, stash drop and clear, branch deletion,
+  every checkout and switch (they create branches and overwrite files), and
+  `gh pr merge`.
+- `.claude/hooks/guard-sign-off.mjs` refuses any command that runs the scenario
+  sign-off.
+- The sign script shows the scenario changes since the last sign-off (from a copy it
+  keeps under the git dir, else the committed version whose fingerprint matches) or
+  lists every title, asks y/N, and refuses to run without an interactive terminal.
+  Approval happens in the developer's own terminal; the `!` route at the Claude Code
+  prompt is gone from the docs.
+- `bc-bootstrap` Phase 4 is test-first: each layer's specs are written from the
+  signed-off scenarios and seen failing on behaviour before the layer is implemented,
+  and Phase 6 checks it.
+
+> Promoted to CLAUDE.md and .claude/skills/bc-bootstrap/SKILL.md on 2026-12-14

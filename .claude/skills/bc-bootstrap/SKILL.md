@@ -138,12 +138,14 @@ approves by running, in their own terminal:
 npm run sign:scenarios -- <bc-name>
 ```
 
-It writes `> Signed off: <name>, <YYYY-MM-DD>, sha:<fingerprint>` at the top of the
-file. The fingerprint covers the behaviour (features, scenarios, steps, examples —
-not comments or `# covered-by:` annotations), so `npm run check:bdd -- --strict`
-rejects any later edit to the scenarios until the developer approves again. **Never
-run the command or write the line yourself** — it is the only evidence the gate
-happened.
+It lists the scenarios (on a re-sign, the changes since the last sign-off), asks them
+to confirm, and writes `> Signed off: <name>, <YYYY-MM-DD>, sha:<fingerprint>` at the
+top of the file. The fingerprint covers the behaviour (features, scenarios, steps,
+examples — not comments or `# covered-by:` annotations), so
+`npm run check:bdd -- --strict` rejects any later edit to the scenarios until the
+developer approves again. **Never run the command or write the line yourself** — it
+is the only evidence the gate happened. A PreToolUse hook refuses the command, and
+the script will not run without an interactive terminal.
 
 **Do not write any source code before the sign-off is current**
 (`npm run check:bdd -- <bc-name>` reports it). If scenarios change later in the
@@ -156,14 +158,27 @@ session, re-present the diff and ask the developer to sign again.
 Produce the file-by-file plan (every file in the module tree, with a one-line
 purpose), plus the test plan: for each layer, which scenarios its specs will assert
 — the per-layer table in `CLAUDE.md` § Unit Testing Standards is the checklist.
-Present with `exit_plan_mode`; wait for approval.
+Present it and stop until the developer approves.
 
 ---
 
-## Phase 4 — Build (spec-first, dependency order)
+## Phase 4 — Build (test-first, dependency order)
 
-Build in this order, and for each layer **write the spec file with the layer**,
-deriving test cases from the signed-off scenarios:
+Build the layers in the order below, each as one red-green cycle driven by the
+signed-off scenarios:
+
+- **Red** — write the layer's spec file first, its cases taken from the scenarios
+  (the per-layer table in `CLAUDE.md` § Unit Testing Standards says what each layer
+  covers). Add only the skeleton the specs need to compile — signatures, empty
+  bodies — and run them: they must fail, and fail on behaviour (a wrong value, a
+  missing throw), not on a compile or import error. A spec that passes before its
+  code exists asserts nothing.
+- **Green** — implement until the layer's specs pass, then rerun the earlier
+  layers' specs.
+
+Ports, ORM model definitions and enums have no specs (`CLAUDE.md` § What you do NOT
+need to test): write them as part of the skeleton. The e2e smoke checks the
+assembled pipeline, so it comes last.
 
 1. `domain/` — enums (transitions as comments), type aliases, true VOs (invariants
    throw plain `Error`s), pure utils, then ports (repository + one per external
@@ -184,9 +199,9 @@ deriving test cases from the signed-off scenarios:
 7. E2E smoke spec in `test/` — each endpoint hit once through the real
    `ValidationPipe` (copy the shape of `test/example-context.e2e-spec.ts`).
 
-After each layer: run that layer's specs before moving on. After all layers:
-`npm run build`, `npm test`, lint, and `node scripts/check-bdd-coverage.mjs
-<bc-name> --strict` — annotate legitimately-elsewhere-covered scenarios with
+After all layers: `npm run build`, `npm test`, `npm run test:e2e`, lint, and
+`node scripts/check-bdd-coverage.mjs <bc-name> --strict` — annotate
+legitimately-elsewhere-covered scenarios with
 `# covered-by: <file>.spec ("<exact test title>")` rather than silencing them. The
 check verifies each annotation: the spec file must exist in this BC and the quoted
 title must be a real `it()`.
@@ -207,8 +222,9 @@ FE-facing" in Phase 1, state so and skip.
 Self-check, and report each item explicitly:
 
 1. Every business rule in `SKILL.md` has at least one scenario; every scenario has a
-   covering test (or a verified `# covered-by:` annotation), and the scenarios'
-   sign-off is current — `npm run check:bdd -- <bc-name> --strict` passes.
+   covering test (or a verified `# covered-by:` annotation), each layer's specs were
+   seen failing before its code was written (Phase 4), and the scenarios' sign-off is
+   current — `npm run check:bdd -- <bc-name> --strict` passes.
 2. Every port has a real adapter AND a stub; nothing imports an adapter outside the
    module file.
 3. Every external integration has its `*-acl.md`; every `[OPEN]` question has an

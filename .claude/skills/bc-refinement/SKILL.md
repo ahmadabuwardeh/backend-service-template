@@ -30,7 +30,8 @@ This document defines the repeatable process used to bring a Bounded Context (BC
 Before generating any output:
 
 1. Read all files in `.claude/skills/<bc-name>/`
-2. Read all other BC skill files to understand what adjacent BCs already own
+2. Read the TL;DR block of every other BC's `SKILL.md` to see what adjacent BCs
+   already own; read in full only the BCs this one integrates with or may overlap
 3. Read `CLAUDE.md` for project-wide conventions
 
 Then declare a **Scope Lock** to the user:
@@ -200,7 +201,7 @@ Write a plan summarising:
 - Files to update vs. files to create
 - Contamination to remove (with destination BC noted)
 
-Present the plan using `exit_plan_mode`. Do not modify any files until the user approves.
+Present the plan and stop: do not modify any files until the developer approves.
 
 ---
 
@@ -313,7 +314,9 @@ Scenarios must use ubiquitous language terms — never use raw column names or A
 
 **Sign-off.** Changed scenarios are a draft until the developer approves them. Show
 the scenario diff; the developer approves by running
-`npm run sign:scenarios -- <bc-name>` in their own terminal — never run it yourself.
+`npm run sign:scenarios -- <bc-name>` in their own terminal, which shows them the
+changes and asks them to confirm — never run it yourself (a PreToolUse hook refuses
+it).
 The fingerprint it records lets `npm run check:bdd -- --strict` reject any later
 unapproved edit, so a refinement that ends without the sign-off blocks the next push
 until it happens — say so in the session summary.
@@ -422,7 +425,7 @@ Each BC owns its own tables and never reads or writes another BC's tables direct
 > Multi-tenant isolation (e.g. schema-per-tenant) is an **optional architectural pattern**, not part of this methodology — see `docs/patterns/multi-tenancy.md` if the project needs it. The default assumption in this template is single-tenant.
 
 ### Soft Delete
-Never hard-delete domain records. Use an `isActive = false` flag, a terminal status (e.g. ARCHIVED, EXPIRED, REVOKED), or equivalent per BC.
+Domain records are not hard-deleted by default: use an `isActive = false` flag, a terminal status (e.g. ARCHIVED, EXPIRED, REVOKED), or equivalent per BC. The exception is a legal duty to erase (e.g. a GDPR erasure request): the BC's `SKILL.md` documents which records it covers and how they are erased or anonymised, and the erasure gets its own scenarios.
 
 ### Idempotency
 Every sync job or external webhook handler must be safe to call twice. Use a checksum, external correlation ID, or UNIQUE constraint to guard against duplicate processing.
