@@ -312,6 +312,8 @@ Gherkin specification. Must contain one `Feature:` block per significant capabil
 
 Scenarios must use ubiquitous language terms — never use raw column names or API field names in scenario text.
 
+Each scenario's title starts with its ID, `[<PREFIX>-<NN>]` (see the template): a new scenario takes the BC's next unused number, and an ID is never reused or renumbered, so a removed scenario's tests can never pass for a new one. Removing a scenario leaves its ID on the tests that asserted it, and `check:bdd` fails on them until `bc-enhancement` removes that behaviour — say so in the session summary.
+
 **Sign-off.** Changed scenarios are a draft until the developer approves them. Show
 the scenario diff; the developer approves by running
 `npm run sign:scenarios -- <bc-name>` in their own terminal, which shows them the

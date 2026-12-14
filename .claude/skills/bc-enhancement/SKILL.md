@@ -369,13 +369,17 @@ Apply changes according to the approved plan — tests before code.
 
 From the signed-off scenarios:
 
-1. **New or changed scenarios** — write or update the test asserting each one.
+1. **New or changed scenarios** — write or update the test asserting each one, its
+   title starting with the scenario's ID. A new scenario takes the BC's next unused
+   ID; an ID is never reused or renumbered.
 2. **Old behaviour confirmed REMOVED** — one test per item asserting it no longer
    happens, e.g. *"approve should not create an AccessGrant when an item is
    approved"*. Absence assertions are normal test design (see the test-file exception
    in Phase 3); these tests are the permanent guard that keeps a ghost from coming
    back.
-3. **Tests that assert the old behaviour** — delete or rewrite them now.
+3. **Tests that assert the old behaviour** — delete or rewrite them now. A removed
+   scenario's ID must leave every test title: `check:bdd` fails on a test that still
+   carries an ID no scenario has.
 4. **Run them, and watch each new test fail for the reason the change addresses** —
    not a compile error or a broken fixture. When a test needs a method or field that
    does not exist yet, add the signature first (port method, DTO field, a body that
@@ -557,9 +561,10 @@ compressed form with ONE stop, but two steps are never dropped:
    BDD scenario that the bug violates. Usually one scenario; if the existing
    scenario already describes the correct behaviour, the bug is a code drift and the
    scenario needs no change — say so explicitly.
-2. **Failing test before the fix.** Derive a test from that scenario, watch it fail
-   for the bug's reason, then fix until it passes. The failing test is the proof the
-   bug is understood; a fix without one is a guess that happened to work.
+2. **Failing test before the fix.** Derive a test from that scenario, its title
+   starting with the scenario's ID, watch it fail for the bug's reason, then fix
+   until it passes. The failing test is the proof the bug is understood; a fix
+   without one is a guess that happened to work.
 
 **The one stop** merges the briefing and the sign-off, sent once the failing test
 from step 2 has run: the routing line, the scenario diff (or "scenario already

@@ -126,7 +126,9 @@ developer chooses. If none fire, state `Cohesion check passed` and continue.
    - One `<integration>-acl.md` per external system — placeholder with `[OPEN]`
      questions and a planned stub adapter where the contract is unknown.
    - `bdd-scenarios.md` — per capability: happy path, idempotency, boundaries,
-     failure paths, integration path. Ubiquitous language only.
+     failure paths, integration path. Ubiquitous language only. Each scenario's title
+     starts with its ID — `[<PREFIX>-01]`, `[<PREFIX>-02]`, … with a prefix from the
+     BC's domain that no other BC uses.
 3. Register the BC in the skill table in `CLAUDE.md`.
 
 ### Phase 2a — Scenario Sign-off (hard gate)
@@ -141,7 +143,7 @@ npm run sign:scenarios -- <bc-name>
 It lists the scenarios (on a re-sign, the changes since the last sign-off), asks them
 to confirm, and writes `> Signed off: <name>, <YYYY-MM-DD>, sha:<fingerprint>` at the
 top of the file. The fingerprint covers the behaviour (features, scenarios, steps,
-examples — not comments or `# covered-by:` annotations), so
+examples — not comments or scenario IDs), so
 `npm run check:bdd -- --strict` rejects any later edit to the scenarios until the
 developer approves again. **Never run the command or write the line yourself** — it
 is the only evidence the gate happened. A PreToolUse hook refuses the command, and
@@ -169,7 +171,8 @@ signed-off scenarios:
 
 - **Red** — write the layer's spec file first, its cases taken from the scenarios
   (the per-layer table in `CLAUDE.md` § Unit Testing Standards says what each layer
-  covers). Add only the skeleton the specs need to compile — signatures, empty
+  covers); a test that asserts a scenario starts its title with that scenario's ID.
+  Add only the skeleton the specs need to compile — signatures, empty
   bodies — and run them: they must fail, and fail on behaviour (a wrong value, a
   missing throw), not on a compile or import error. A spec that passes before its
   code exists asserts nothing.
@@ -200,11 +203,8 @@ assembled pipeline, so it comes last.
    `ValidationPipe` (copy the shape of `test/example-context.e2e-spec.ts`).
 
 After all layers: `npm run build`, `npm test`, `npm run test:e2e`, lint, and
-`node scripts/check-bdd-coverage.mjs <bc-name> --strict` — annotate
-legitimately-elsewhere-covered scenarios with
-`# covered-by: <file>.spec ("<exact test title>")` rather than silencing them. The
-check verifies each annotation: the spec file must exist in this BC and the quoted
-title must be a real `it()`.
+`node scripts/check-bdd-coverage.mjs <bc-name> --strict` — every scenario's ID must
+start the title of at least one test.
 
 ---
 
@@ -221,8 +221,8 @@ FE-facing" in Phase 1, state so and skip.
 
 Self-check, and report each item explicitly:
 
-1. Every business rule in `SKILL.md` has at least one scenario; every scenario has a
-   covering test (or a verified `# covered-by:` annotation), each layer's specs were
+1. Every business rule in `SKILL.md` has at least one scenario; every scenario's ID
+   starts the title of at least one test, each layer's specs were
    seen failing before its code was written (Phase 4), and the scenarios' sign-off is
    current — `npm run check:bdd -- <bc-name> --strict` passes.
 2. Every port has a real adapter AND a stub; nothing imports an adapter outside the

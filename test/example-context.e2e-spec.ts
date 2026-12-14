@@ -89,7 +89,7 @@ describe('Announcements API (e2e smoke)', () => {
   });
 
   describe('GET /v1/announcements', () => {
-    it('should return one page with pagination fields and apply the default limit', async () => {
+    it('[ANN-11] should return one page with pagination fields and apply the default limit', async () => {
       // Arrange
       repository.list.mockResolvedValue({ rows: [record()], count: 1, limit: 20, offset: 0 });
 
@@ -139,7 +139,7 @@ describe('Announcements API (e2e smoke)', () => {
       startsAt: '2026-03-01T00:00:00.000Z',
     };
 
-    it('should create a draft and return 201 when the payload is valid', async () => {
+    it('[ANN-01] should create a draft and return 201 when the payload is valid', async () => {
       // Arrange
       repository.create.mockResolvedValue(record());
 
@@ -175,7 +175,7 @@ describe('Announcements API (e2e smoke)', () => {
       await request(app.getHttpServer()).post('/v1/announcements').send(validBody).expect(400);
     });
 
-    it('should reject a window that ends before it starts with 400', async () => {
+    it('[ANN-03] should reject a window that ends before it starts with 400', async () => {
       // Act & Assert
       await request(app.getHttpServer())
         .post('/v1/announcements')
@@ -187,7 +187,7 @@ describe('Announcements API (e2e smoke)', () => {
   });
 
   describe('POST /v1/announcements/:id/publish', () => {
-    it('should return 409 when the announcement is archived', async () => {
+    it('[ANN-07] should return 409 when the announcement is archived', async () => {
       // Arrange
       repository.findById.mockResolvedValue(record({ status: AnnouncementStatus.ARCHIVED }));
 
@@ -196,7 +196,7 @@ describe('Announcements API (e2e smoke)', () => {
       expect(gateway.notifyPublished).not.toHaveBeenCalled();
     });
 
-    it('should publish an open-window draft and return 200', async () => {
+    it('[ANN-05] should publish an open-window draft and return 200', async () => {
       // Arrange
       repository.findById.mockResolvedValue(record());
 
@@ -212,7 +212,7 @@ describe('Announcements API (e2e smoke)', () => {
   });
 
   describe('DELETE /v1/announcements/:id', () => {
-    it('should archive and return 204 with an empty body', async () => {
+    it('[ANN-16] should archive and return 204 with an empty body', async () => {
       // Arrange
       repository.findById.mockResolvedValue(record());
 

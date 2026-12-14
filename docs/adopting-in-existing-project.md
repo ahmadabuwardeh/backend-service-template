@@ -125,9 +125,9 @@ for the areas you documented in Phase 1, and their tests are whatever the projec
 already had. Keep `npm run check:bdd -- --strict` in the pre-push hook, and put
 `<!-- bdd-coverage: lenient -->` in each newly documented area's
 `bdd-scenarios.md`: a lenient area is reported (coverage and sign-off) but does not
-block the push. Delete the marker area by area once its tests match — using
-`# covered-by: <file>.spec ("<test title>")` annotations for scenarios asserted in an
-existing integration suite — and from then on that area is enforced. Areas built
+block the push. Delete the marker area by area once its tests match — give each
+scenario an ID, and start the title of each existing test that asserts it, in
+whichever suite, with that ID — and from then on that area is enforced. Areas built
 later with `/bc-bootstrap` never carry the marker. The gate arrives as a ratchet,
 not a wall.
 

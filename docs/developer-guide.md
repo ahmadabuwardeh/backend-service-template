@@ -128,17 +128,16 @@ If it breaks any of these, point it at `CLAUDE.md` § Change Hygiene & Git Safet
 Git hooks run the checks for you:
 
 - **On commit** (seconds): a quick type check.
-- **On push** (the full proof): lint, all tests, *"every scenario has a test, and
-  the scenarios are still the ones you signed off"* (`check:bdd`), and *"docs
+- **On push** (the full proof): lint, all tests, *"every scenario has a test with its
+  ID, and the scenarios are still the ones you signed off"* (`check:bdd`), and *"docs
   changed together with the code"* (`check:skill-sync`).
 
 When a check fails, the fix is almost always to just do the thing — add the missing
 test, update the doc. A sign-off failure means the scenarios changed after you
 approved them: run `npm run sign:scenarios -- <area>`, which shows you the change
-and asks whether you approve it. The escape tags (`[skill-sync: none]` for a no-behaviour-change
-commit — it covers only that commit; `# covered-by: <file>.spec ("<test title>")`
-for a scenario tested in another place — the check confirms that test exists) are
-legitimate but visible to reviewers — use them only when they're true.
+and asks whether you approve it. The escape tag `[skill-sync: none]` (for a
+no-behaviour-change commit — it covers only that commit) is legitimate but visible
+to reviewers — use it only when it's true.
 
 ## Good habits
 
@@ -188,6 +187,7 @@ legitimate but visible to reviewers — use them only when they're true.
 | **Bounded context / BC** | One self-contained feature area: its own folder, docs and tests, owning one part of the business |
 | **Skill files** | A feature area's docs folder — Claude's memory of how it works |
 | **BDD scenarios** | Behaviour written as plain-English examples (Given / When / Then); tests are generated from them |
+| **Scenario ID** | The tag at the start of a scenario's title, like `[ANN-03]`. Every test that checks that scenario starts its title with the same tag — that's how the push check knows each scenario is tested |
 | **Sign-off line** | The line at the top of a scenarios file saying who approved the behaviour, and when. You write it by running `npm run sign:scenarios` in your own terminal, which shows what changed and asks you to confirm; any later change to the scenarios needs a new one |
 | **Ghost behaviour** | Old behaviour that should have been deleted but is still running alongside the new |
 | **BC brief** | A one-page intake form: what a new feature area should do, filled in with the product owner |

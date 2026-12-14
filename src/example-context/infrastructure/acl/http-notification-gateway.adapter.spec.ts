@@ -64,7 +64,7 @@ describe('HttpNotificationGatewayAdapter', () => {
     );
   });
 
-  it('notifyPublished should swallow a non-2xx response', async () => {
+  it('[ANN-10] notifyPublished should swallow a non-2xx response', async () => {
     // Arrange
     fetchMock.mockResolvedValue({ ok: false, status: 500 });
     const adapter = new HttpNotificationGatewayAdapter();
@@ -73,7 +73,7 @@ describe('HttpNotificationGatewayAdapter', () => {
     await expect(adapter.notifyPublished(notice())).resolves.toBeUndefined();
   });
 
-  it('notifyPublished should swallow a network failure', async () => {
+  it('[ANN-10] notifyPublished should swallow a network failure', async () => {
     // Arrange
     fetchMock.mockRejectedValue(new Error('connection refused'));
     const adapter = new HttpNotificationGatewayAdapter();

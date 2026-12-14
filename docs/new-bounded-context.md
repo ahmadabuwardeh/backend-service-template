@@ -43,7 +43,9 @@ was originally asked for; the living spec is always `SKILL.md`.
    contract is unknown, keep it as a placeholder with every question marked `[OPEN]` —
    the stub adapter will let you build anyway.
 5. Write `bdd-scenarios.md`: per capability — happy path, idempotency, boundaries,
-   failure paths, integration path. Ubiquitous language only; no column names.
+   failure paths, integration path. Ubiquitous language only; no column names. Start
+   each scenario's title with its ID — `[<PREFIX>-01]`, `[<PREFIX>-02]`, … with a
+   prefix from the domain that no other BC uses.
 6. **Human sign-off on the scenarios.** This is the quality gate — cheaper to fix a
    wrong rule here than in code. Do not start implementation before it. You approve
    by running `npm run sign:scenarios -- <bc-name>` in your own terminal — it shows
@@ -54,8 +56,9 @@ was originally asked for; the living spec is always `SKILL.md`.
 ## 2. Build the vertical slice
 
 Work in dependency order, test-first at each layer: write the layer's specs from the
-approved scenarios, watch them fail, then implement until they pass (the per-layer
-table in `CLAUDE.md` § Unit Testing Standards is the checklist):
+approved scenarios (a test that asserts one starts its title with the scenario's ID),
+watch them fail, then implement until they pass (the per-layer table in `CLAUDE.md`
+§ Unit Testing Standards is the checklist):
 
 1. **`domain/`** — enums (transitions as comments), type aliases, true VOs (invariants
    throw plain `Error`s), pure utils, then the ports: the repository port (record
@@ -94,11 +97,10 @@ updates it (`CLAUDE.md` § Frontend contracts are part of the plan).
 
 - Run the whole suite: `npm run build`, `npm test`, `npm run test:e2e`, lint.
   Coverage on the new BC ≥80%.
-- Run `node scripts/check-bdd-coverage.mjs <bc-name> --strict` — every scenario needs
-  a covering test or an honest `# covered-by: <file>.spec ("<test title>")`
-  annotation naming where it is asserted (the check confirms that test exists), and
-  the sign-off must still match the scenarios. The pre-push hook runs this too, so a
-  gap blocks the push rather than shipping.
+- Run `node scripts/check-bdd-coverage.mjs <bc-name> --strict` — every scenario's ID
+  must start the title of at least one test, no test may carry an ID that no scenario
+  has, and the sign-off must still match the scenarios. The pre-push hook runs this
+  too, so a gap blocks the push rather than shipping.
 - Re-read the skill files against the code you actually wrote — anything that drifted
   during implementation gets fixed **in the docs or in the code, now**, not later.
   (`check-skill-sync` — also on the pre-push hook — enforces that code and skills

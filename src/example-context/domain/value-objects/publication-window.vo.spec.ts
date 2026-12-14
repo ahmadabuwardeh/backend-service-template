@@ -12,7 +12,7 @@ describe('PublicationWindow', () => {
     expect(window.endsAt?.toISOString()).toBe('2026-03-08T00:00:00.000Z');
   });
 
-  it('of should build an open-ended window when endsAt is null', () => {
+  it('[ANN-04] of should build an open-ended window when endsAt is null', () => {
     // Act
     const window = PublicationWindow.of(at('2026-03-01T00:00:00Z'), null);
 
@@ -20,7 +20,7 @@ describe('PublicationWindow', () => {
     expect(window.endsAt).toBeNull();
   });
 
-  it('of should throw when endsAt is before startsAt', () => {
+  it('[ANN-03] of should throw when endsAt is before startsAt', () => {
     // Act & Assert
     expect(() =>
       PublicationWindow.of(at('2026-03-08T00:00:00Z'), at('2026-03-01T00:00:00Z')),
@@ -66,7 +66,7 @@ describe('PublicationWindow', () => {
     expect(window.isActiveAt(at('2026-03-08T00:00:00Z'))).toBe(false);
   });
 
-  it('isActiveAt should return true long after the start when the window is open-ended', () => {
+  it('[ANN-04] isActiveAt should return true long after the start when the window is open-ended', () => {
     // Arrange
     const window = PublicationWindow.of(at('2026-03-01T00:00:00Z'), null);
 

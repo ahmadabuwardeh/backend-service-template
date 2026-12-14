@@ -67,7 +67,7 @@ Walk every added/changed line and remove, within scope:
   between "narrates the edit" and "explains the why", keep it and say so in the
   report.
 - **Layer-boundary comments** and the conventions this template seeds
-  (`# covered-by:`, `[OPEN · owner]` tags, TL;DR blocks).
+  (scenario IDs at the start of test titles, `[OPEN · owner]` tags, TL;DR blocks).
 - **Deliberate logs** — the ones a failure policy or observability design calls
   for, as documented in the BC's skill files.
 

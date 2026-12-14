@@ -21,7 +21,7 @@ describe('toSlug', () => {
     expect(toSlug('Release 2.4.1')).toBe('release-2-4-1');
   });
 
-  it('toSlug should return null when the title has no slug-worthy characters', () => {
+  it('[ANN-02] toSlug should return null when the title has no slug-worthy characters', () => {
     // Act & Assert — null, never an empty string: empty would build broken URLs
     expect(toSlug('!!! *** !!!')).toBeNull();
     expect(toSlug('   ')).toBeNull();

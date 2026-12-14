@@ -131,3 +131,41 @@ of it can be made mechanical?
   and Phase 6 checks it.
 
 > Promoted to CLAUDE.md and .claude/skills/bc-bootstrap/SKILL.md on 2026-12-14
+
+## Scenarios and tests are linked by ID (2026-12-14)
+
+**Asked:** Parked from the second whole-approach review: `check:bdd` decided which
+test covers a scenario by the words their titles share. Should scenarios and tests
+carry an explicit link instead — where does it go, and does the word match stay as a
+fallback?
+
+**Findings:**
+
+- Word overlap can credit a scenario to a test that only shares its vocabulary, and
+  misses a test that says the same thing in other words: example-context needed four
+  `# covered-by:` annotations, one of them for a service test whose title says "the
+  visibility window has already ended" where the scenario says "whose window has
+  passed".
+- Nothing checked the other direction: a test left behind by a removed scenario
+  passed unnoticed — the ghost `bc-enhancement` exists to catch.
+- The sign-off fingerprint covers scenario titles, so numbering the scenarios would
+  have made every BC sign again for a change of no behaviour.
+
+**Decision/Action:**
+
+- A scenario's title starts with its ID, `[<PREFIX>-<NN>]`, one prefix per BC, and
+  every test that asserts it starts its title with the same ID, in whichever layer it
+  lives: `Scenario: [ANN-03] …` and `it('[ANN-03] create should …')`. A test that
+  asserts several scenarios carries each ID.
+- `check:bdd` matches by exact ID only — the developer's choice, with no fallback to
+  word matching. It fails on a scenario without an ID, an ID used twice, an area that
+  mixes prefixes or shares one with another area, a scenario no test carries, a test
+  carrying an ID no scenario has, and a leftover `# covered-by:` annotation (retired).
+- An ID is never reused or renumbered, so an old test can never pass for a new
+  scenario.
+- The fingerprint ignores IDs: example-context took ANN-01 to ANN-18 under its
+  2026-12-13 sign-off.
+- An e2e spec belongs to the longest area name its file name fits:
+  `billing-reports.e2e-spec.ts` is billing-reports', not billing's.
+
+> Promoted to CLAUDE.md and .claude/templates/bounded-context/bdd-scenarios.md on 2026-12-14

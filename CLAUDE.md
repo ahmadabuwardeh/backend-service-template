@@ -287,19 +287,21 @@ host-agnostic; wire the same steps into whichever CI the team adopts later:
   commit for review. A codebase whose layout is *not* `src/<bc>/` (adopting this
   methodology in an existing project) declares area → path-prefix ownership in
   `.claude/skill-map.conf` instead — see `docs/adopting-in-existing-project.md`.
-- **`npm run check:bdd -- --strict`** (`scripts/check-bdd-coverage.mjs`) — fails
-  when a scenario in a BC's `bdd-scenarios.md` has no matching test, or when the
-  scenarios changed after their sign-off. A scenario legitimately asserted in a
-  different layer (an adapter failure policy, the e2e suite) is annotated with
-  `# covered-by: <file>.spec ("<exact test title>")` — an honest, reviewable claim
-  that the check verifies (the spec must be one of that BC's test files, the title a
-  real test), not a silencer. The sign-off line
+- **`npm run check:bdd -- --strict`** (`scripts/check-bdd-coverage.mjs`) — matches
+  scenarios to tests by ID. Each scenario's title starts with its ID
+  (`Scenario: [ANN-03] …`), and so does the title of every test that asserts it, in
+  whichever layer it lives (`it('[ANN-03] create should …')`). The check fails when a
+  scenario has no ID or no test carries it, when a test carries an ID no scenario has
+  — the leftover of a removed scenario — and when the scenarios changed after their
+  sign-off. Each BC has its own ID prefix, and an ID is never reused: a new scenario
+  takes the next unused number, so an old test can never pass for a new scenario.
+  The sign-off line
   (`> Signed off: <name>, <date>, sha:<fingerprint>`) is written by the developer
   running `npm run sign:scenarios -- <bc>` in their own terminal: it shows the
   scenario changes since the last sign-off, asks them to confirm, and will not run
   without an interactive terminal. An agent never runs it, and a PreToolUse hook
   (`.claude/hooks/guard-sign-off.mjs`) refuses the command if one tries. Its
-  fingerprint covers the behaviour, not comments, so any edit to a scenario fails the
+  fingerprint covers the behaviour, not comments or IDs, so editing a scenario fails the
   check until the developer approves again. An area whose scenarios carry
   `<!-- bdd-coverage: lenient -->` is reported but not enforced — the adoption
   ratchet in `docs/adopting-in-existing-project.md`.
@@ -386,7 +388,9 @@ document them here when you do. Reusable write-ups live in `docs/patterns/`.
 ## Unit Testing Standards
 
 - **Pattern:** Arrange-Act-Assert
-- **Naming:** `'<Method> should <expected behaviour> when <state>'`
+- **Naming:** `'<Method> should <expected behaviour> when <state>'`, prefixed with the
+  ID of every scenario the test asserts: `'[ANN-07] publish should throw Conflict when
+  the announcement is archived'`. Tests of implementation detail carry no ID.
 - **No log-based assertions** — test actual outcomes
 - **No unnecessary mocks** — only mock what's required
 - **Isolated** — tests must not depend on each other
@@ -419,7 +423,7 @@ PR is merged:
 - Enum files — no executable code
 
 ```typescript
-it('publish should throw Conflict when the announcement is archived', async () => {
+it('[ANN-07] publish should throw Conflict when the announcement is archived', async () => {
   // Arrange
   repository.findById.mockResolvedValue(record({ status: AnnouncementStatus.ARCHIVED }));
 

@@ -63,7 +63,7 @@ describe('SequelizeAnnouncementRepository', () => {
   });
 
   describe('list', () => {
-    it('list should exclude archived rows when no status filter is given', async () => {
+    it('[ANN-13] list should exclude archived rows when no status filter is given', async () => {
       // Arrange
       model.findAndCountAll.mockResolvedValue({ rows: [modelInstance()], count: 1 });
 
@@ -78,7 +78,7 @@ describe('SequelizeAnnouncementRepository', () => {
       );
     });
 
-    it('list should filter by the requested status when one is given', async () => {
+    it('[ANN-14] list should filter by the requested status when one is given', async () => {
       // Arrange
       model.findAndCountAll.mockResolvedValue({ rows: [], count: 0 });
 
@@ -91,7 +91,7 @@ describe('SequelizeAnnouncementRepository', () => {
       );
     });
 
-    it('list should order newest first with an id tiebreak', async () => {
+    it('[ANN-11][ANN-12] list should order newest first with an id tiebreak', async () => {
       // Arrange — without the tiebreak, equal timestamps reshuffle between reads
       model.findAndCountAll.mockResolvedValue({ rows: [], count: 0 });
 
@@ -109,7 +109,7 @@ describe('SequelizeAnnouncementRepository', () => {
       );
     });
 
-    it('list should pass limit and offset through and echo them on the result', async () => {
+    it('[ANN-11] list should pass limit and offset through and echo them on the result', async () => {
       // Arrange
       model.findAndCountAll.mockResolvedValue({ rows: [modelInstance()], count: 7 });
 
@@ -149,7 +149,7 @@ describe('SequelizeAnnouncementRepository', () => {
   });
 
   describe('markPublished', () => {
-    it('markPublished should set PUBLISHED and stamp publishedAt on the targeted row', async () => {
+    it('[ANN-05] markPublished should set PUBLISHED and stamp publishedAt on the targeted row', async () => {
       // Arrange
       const publishedAt = new Date('2026-03-02T12:00:00.000Z');
 
@@ -165,7 +165,7 @@ describe('SequelizeAnnouncementRepository', () => {
   });
 
   describe('archive', () => {
-    it('archive should set ARCHIVED without deleting the row', async () => {
+    it('[ANN-16] archive should set ARCHIVED without deleting the row', async () => {
       // Act
       await repository.archive('ann-1');
 

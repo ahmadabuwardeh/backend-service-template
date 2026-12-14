@@ -56,7 +56,7 @@ describe('AnnouncementService', () => {
   });
 
   describe('create', () => {
-    it('create should persist the announcement with a derived slug when the command is valid', async () => {
+    it('[ANN-01] create should persist the announcement with a derived slug when the command is valid', async () => {
       // Arrange
       repository.create.mockResolvedValue(record());
 
@@ -70,7 +70,7 @@ describe('AnnouncementService', () => {
       expect(created).toEqual(record());
     });
 
-    it('create should persist a null slug when the title yields none', async () => {
+    it('[ANN-02] create should persist a null slug when the title yields none', async () => {
       // Arrange
       repository.create.mockResolvedValue(record({ title: '!!!', slug: null }));
 
@@ -81,7 +81,7 @@ describe('AnnouncementService', () => {
       expect(repository.create).toHaveBeenCalledWith(expect.objectContaining({ slug: null }));
     });
 
-    it('create should throw BadRequest when the window ends before it starts', async () => {
+    it('[ANN-03] create should throw BadRequest when the window ends before it starts', async () => {
       // Arrange
       const inverted = command({
         startsAt: new Date('2026-03-08T00:00:00.000Z'),
@@ -126,7 +126,7 @@ describe('AnnouncementService', () => {
       await expect(service.getById('missing')).rejects.toThrow(NotFoundException);
     });
 
-    it('getById should throw NotFound when the announcement is archived', async () => {
+    it('[ANN-15] getById should throw NotFound when the announcement is archived', async () => {
       // Arrange — the soft delete behaves like a delete on the read surface
       repository.findById.mockResolvedValue(record({ status: AnnouncementStatus.ARCHIVED }));
 
@@ -136,7 +136,7 @@ describe('AnnouncementService', () => {
   });
 
   describe('publish', () => {
-    it('publish should mark the draft published and notify the gateway when the window is open', async () => {
+    it('[ANN-05] publish should mark the draft published and notify the gateway when the window is open', async () => {
       // Arrange
       repository.findById.mockResolvedValue(record());
 
@@ -154,7 +154,7 @@ describe('AnnouncementService', () => {
       expect(published.publishedAt).toEqual(NOW);
     });
 
-    it('publish should return the announcement unchanged when it is already published', async () => {
+    it('[ANN-06] publish should return the announcement unchanged when it is already published', async () => {
       // Arrange — idempotency: a client retry after a lost response must not error
       const alreadyPublished = record({
         status: AnnouncementStatus.PUBLISHED,
@@ -179,7 +179,7 @@ describe('AnnouncementService', () => {
       await expect(service.publish('missing')).rejects.toThrow(NotFoundException);
     });
 
-    it('publish should throw Conflict when the announcement is archived', async () => {
+    it('[ANN-07] publish should throw Conflict when the announcement is archived', async () => {
       // Arrange — ARCHIVED is terminal
       repository.findById.mockResolvedValue(record({ status: AnnouncementStatus.ARCHIVED }));
 
@@ -188,7 +188,7 @@ describe('AnnouncementService', () => {
       expect(repository.markPublished).not.toHaveBeenCalled();
     });
 
-    it('publish should throw BadRequest when the visibility window has already ended', async () => {
+    it('[ANN-08] publish should throw BadRequest when the visibility window has already ended', async () => {
       // Arrange — nothing left to publish for
       repository.findById.mockResolvedValue(
         record({
@@ -203,7 +203,7 @@ describe('AnnouncementService', () => {
       expect(notificationGateway.notifyPublished).not.toHaveBeenCalled();
     });
 
-    it('publish should publish an open-ended draft whose start is in the past', async () => {
+    it('[ANN-09] publish should publish an open-ended draft whose start is in the past', async () => {
       // Arrange
       repository.findById.mockResolvedValue(
         record({ startsAt: new Date('2026-01-01T00:00:00.000Z'), endsAt: null }),
@@ -218,7 +218,7 @@ describe('AnnouncementService', () => {
   });
 
   describe('archive', () => {
-    it('archive should archive the announcement when it exists', async () => {
+    it('[ANN-16] archive should archive the announcement when it exists', async () => {
       // Arrange
       repository.findById.mockResolvedValue(record());
 
@@ -229,7 +229,7 @@ describe('AnnouncementService', () => {
       expect(repository.archive).toHaveBeenCalledWith('ann-1');
     });
 
-    it('archive should do nothing when the announcement is already archived', async () => {
+    it('[ANN-17] archive should do nothing when the announcement is already archived', async () => {
       // Arrange — idempotent, same as publish
       repository.findById.mockResolvedValue(record({ status: AnnouncementStatus.ARCHIVED }));
 
@@ -240,7 +240,7 @@ describe('AnnouncementService', () => {
       expect(repository.archive).not.toHaveBeenCalled();
     });
 
-    it('archive should throw NotFound when the id does not exist', async () => {
+    it('[ANN-18] archive should throw NotFound when the id does not exist', async () => {
       // Arrange
       repository.findById.mockResolvedValue(null);
 
