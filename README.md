@@ -58,7 +58,7 @@ methodology, not just a folder layout. Cloning this gives you:
    implement layer by layer).
 5. **Delete the reference BC when it has served its purpose** — remove
    `src/example-context/`, `.claude/skills/example-context/`,
-   `docs/frontend/example-context-api.integration.ts`, its rows in `CLAUDE.md` and
+   `docs/frontend/example-context-api.integration.ts`, its row in `CLAUDE.md` and
    its variables in `.env.example`. Keep `.claude/templates/bounded-context/` forever.
 6. **Adapt the ⚙ Team convention sections** in `CLAUDE.md` (branch model, tracker,
    PR template location, deployed-env var layout) to your team — deliberately, and
@@ -92,6 +92,7 @@ docs/
   developer-guide.md             what to use, when — scenario playbook (start here)
   methodology.md                 DDD → BDD → TDD, and why the order matters
   new-bounded-context.md         step-by-step: creating a BC from scratch
+  testing.md                     what each layer of a BC must test
   frontend-contracts.md          the two-sided FE contract pattern
   release-process.md             branch/release model (team convention — adapt)
   agent-decisions.md             cross-cutting decision log

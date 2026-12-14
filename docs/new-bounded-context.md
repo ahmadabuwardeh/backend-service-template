@@ -57,8 +57,8 @@ was originally asked for; the living spec is always `SKILL.md`.
 
 Work in dependency order, test-first at each layer: write the layer's specs from the
 approved scenarios (a test that asserts one starts its title with the scenario's ID),
-watch them fail, then implement until they pass (the per-layer table in `CLAUDE.md`
-§ Unit Testing Standards is the checklist):
+watch them fail, then implement until they pass (the per-layer table in
+`docs/testing.md` is the checklist):
 
 1. **`domain/`** — enums (transitions as comments), type aliases, true VOs (invariants
    throw plain `Error`s), pure utils, then the ports: the repository port (record

@@ -205,3 +205,36 @@ is the bar enforced locally?
 - Shared code is not a BC and has no threshold.
 
 > Promoted to CLAUDE.md on 2026-12-14
+
+## CLAUDE.md holds the rules; the detail lives with its owner (2026-12-14)
+
+**Asked:** Parked from the whole-approach reviews: trim `CLAUDE.md`, which every
+session loads in full. The developer chose to keep every rule and move the reference
+material out.
+
+**Findings:**
+
+- `CLAUDE.md` had grown to 565 lines, about 7,600 tokens (characters ÷ 4). Much of it
+  was detail kept elsewhere too — each check's mechanics in its script's header, the
+  contract pattern in `docs/frontend-contracts.md`, the variables in `.env.example` —
+  or detail few tasks need: the per-layer test checklist matters only when building a
+  BC.
+- Other files point into its sections by heading (`§ Session Start Protocol`,
+  `§ Change Hygiene & Git Safety`, `§ Frontend contracts are part of the plan`, …),
+  and the drift-report hook quotes one in its messages.
+
+**Decision/Action:**
+
+- `CLAUDE.md` keeps every rule, in fewer words: 405 lines, about 5,300 tokens. It
+  links the detail instead of repeating it: the per-layer test checklist moved to
+  `docs/testing.md`, the variable table to `.env.example` (which gained the two
+  descriptions it lacked), check mechanics stay in the script headers, and the
+  rationale for the DDD → BDD → TDD order in `docs/methodology.md`.
+- Headings other files point to are unchanged; pointers to the moved checklist now
+  name `docs/testing.md`.
+- New detail goes to the file that owns it, with a link from `CLAUDE.md`, rather than
+  into `CLAUDE.md` itself.
+- One rule that was implied is now stated: an agent never writes the `> Signed off:`
+  line of a `bdd-scenarios.md`.
+
+> Promoted to CLAUDE.md on 2026-12-14

@@ -170,6 +170,7 @@ to reviewers — use it only when it's true.
 | The full rulebook | `CLAUDE.md` |
 | Why we work this way | `docs/methodology.md` |
 | Creating a feature area, step by step | `docs/new-bounded-context.md` |
+| What a feature area's tests must cover | `docs/testing.md` |
 | Bringing this into an existing project (even a non-DDD one) | `docs/adopting-in-existing-project.md` |
 | How frontend/backend share API contracts | `docs/frontend-contracts.md` |
 | Branch & release rules | `docs/release-process.md` |

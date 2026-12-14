@@ -40,7 +40,8 @@ and is the source the tests are generated from.
 
 Before designing anything:
 
-1. Read `CLAUDE.md` — conventions, the dependency rule, the testing table.
+1. Read `CLAUDE.md` — conventions, the dependency rule — and the per-layer test
+   checklist in `docs/testing.md`.
 2. Read every existing BC's `SKILL.md` (at minimum the Purpose and Ubiquitous
    Language sections) to learn what adjacent BCs already own.
 3. Read `src/example-context/` (or the most conformant existing BC) — the shape to
@@ -159,7 +160,7 @@ session, re-present the diff and ask the developer to sign again.
 
 Produce the file-by-file plan (every file in the module tree, with a one-line
 purpose), plus the test plan: for each layer, which scenarios its specs will assert
-— the per-layer table in `CLAUDE.md` § Unit Testing Standards is the checklist.
+— the per-layer table in `docs/testing.md` is the checklist.
 Present it and stop until the developer approves.
 
 ---
@@ -170,7 +171,7 @@ Build the layers in the order below, each as one red-green cycle driven by the
 signed-off scenarios:
 
 - **Red** — write the layer's spec file first, its cases taken from the scenarios
-  (the per-layer table in `CLAUDE.md` § Unit Testing Standards says what each layer
+  (the per-layer table in `docs/testing.md` says what each layer
   covers); a test that asserts a scenario starts its title with that scenario's ID.
   Add only the skeleton the specs need to compile — signatures, empty
   bodies — and run them: they must fail, and fail on behaviour (a wrong value, a
@@ -179,8 +180,8 @@ signed-off scenarios:
 - **Green** — implement until the layer's specs pass, then rerun the earlier
   layers' specs.
 
-Ports, ORM model definitions and enums have no specs (`CLAUDE.md` § What you do NOT
-need to test): write them as part of the skeleton. The e2e smoke checks the
+Ports, ORM model definitions and enums have no specs (`docs/testing.md` § What needs
+no spec): write them as part of the skeleton. The e2e smoke checks the
 assembled pipeline, so it comes last.
 
 1. `domain/` — enums (transitions as comments), type aliases, true VOs (invariants
