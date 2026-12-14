@@ -18,7 +18,7 @@
  * nobody answers).
  *
  * Closing an item = remove the tag AND log the conclusion in the BC's
- * agent-decisions.md (Asked → Findings → Decision) in the same task. The decision
+ * decisions.md (Asked → Findings → Decision) in the same task. The decision
  * log is where closed questions go to be remembered; this report is where open
  * ones go to be seen.
  *
@@ -27,7 +27,7 @@
  * `bc-brief.md` inside a skill folder: once bootstrapped, a brief is frozen
  * provenance that is never edited again, so its tags could never be closed.
  * bc-bootstrap carries each of its open questions into a living file (or closes it
- * in agent-decisions.md); draft briefs under `docs/briefs/` are still scanned.
+ * in decisions.md); draft briefs under `docs/briefs/` are still scanned.
  * Markers wrapped in backticks (`[OPEN]`) are treated as prose about the convention.
  */
 
@@ -54,8 +54,8 @@ function walk(dir, out = []) {
 // Process skills contain [OPEN] as instructions/examples, not items. Add new
 // process-skill folders here when they are created.
 const NON_BC_FOLDERS = new Set([
-  'bc-refinement',
-  'bc-enhancement',
+  'bc-refine-spec',
+  'bc-change-code',
   'bc-review',
   'bc-bootstrap',
   'bc-decompose',

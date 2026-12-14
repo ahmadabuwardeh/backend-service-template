@@ -71,12 +71,12 @@ intake form at `.claude/templates/bounded-context/bc-brief.md`. Look for it at
    line when asking.
 4. Carry the brief's `[OPEN · owner]` questions verbatim into the living file where
    their context lives (`SKILL.md`, an `*-acl.md`, `domain-model.md`); a question the
-   interview answers is closed instead, its answer logged in `agent-decisions.md`.
+   interview answers is closed instead, its answer logged in `decisions.md`.
    `npm run list:open` skips `bc-brief.md` inside skill folders — the brief is
    frozen (step 5), so a tag left only there would be a question nobody can close.
 5. The brief stays in the skill folder as **provenance of what was asked for** —
    never update it later; the living spec is `SKILL.md` (drift there is
-   `bc-refinement`'s job).
+   `bc-refine-spec`'s job).
 
 **If no brief exists**, run the interview from the top:
 
@@ -84,7 +84,7 @@ intake form at `.claude/templates/bounded-context/bc-brief.md`. Look for it at
 > what outcomes it produces, and who interacts with it. Don't worry about technical
 > details."*
 
-Rules (same as `bc-refinement` Phase 1): one focused question at a time; assume
+Rules (same as `bc-refine-spec` Phase 1): one focused question at a time; assume
 nothing; generate no files yet; record unanswerable questions as `[OPEN]`. Offer to
 capture the answers into a `bc-brief.md` as you go, so the intake exists as
 provenance either way.
@@ -100,7 +100,7 @@ Whichever route, resolve as a minimum:
 
 ## Phase 1.5 — Cohesion Check
 
-Run the decomposition signals from `bc-refinement` Phase 1.5 on the described BC
+Run the decomposition signals from `bc-refine-spec` Phase 1.5 on the described BC
 **before anything is created** — this is the cheapest moment there will ever be to
 split it. A brief does not exempt this check — a filled form can describe two BCs
 just as easily as a conversation can. If two or more signals fire, present the split proposal and stop until the
@@ -121,7 +121,7 @@ developer chooses. If none fire, state `Cohesion check passed` and continue.
      integrations / danger zones), then purpose, classification, planned module
      tree, aggregates, integrations, lifecycle, **Core Business Rules** (numbered,
      falsifiable), VO Discipline table, Ubiquitous Language. Stay under the size
-     budget in `bc-refinement` § Context Economy.
+     budget in `bc-refine-spec` § Context Economy.
    - `domain-model.md` — aggregate record, type aliases vs true VOs, enums with
      transitions, table definitions with indexes, Design Decisions (with the why).
    - One `<integration>-acl.md` per external system — placeholder with `[OPEN]`
@@ -241,7 +241,7 @@ Self-check, and report each item explicitly:
    scaffolding noise. And no git action without the developer's explicit approval:
    propose the commit message, then stop (`CLAUDE.md` § Change Hygiene & Git Safety).
 6. Log the bootstrap's non-obvious decisions in
-   `.claude/skills/<bc-name>/agent-decisions.md` (Asked → Findings → Decision) —
+   `.claude/skills/<bc-name>/decisions.md` (Asked → Findings → Decision) —
    the birth decisions are exactly the ones a future session cannot reconstruct.
 
 Close with a session summary: what was created, open questions, deferred items, and
@@ -254,7 +254,7 @@ the recommended first `bc-review` date (see below).
 - **First review is scheduled at birth.** A new BC gets a `bc-review` (`full`) after
   its first real consumer ships or two weeks of use, whichever comes first — newborn
   specs are the most likely to have drifted from what was actually built.
-- **All `bc-refinement` standing rules apply during bootstrap** (BC isolation, VO
+- **All `bc-refine-spec` standing rules apply during bootstrap** (BC isolation, VO
   discipline, persistence boundaries, soft delete, idempotency, enum extensibility,
   ports, no raw external DTOs in domain).
 - **No placeholder code without a placeholder spec.** A stubbed capability still
@@ -267,6 +267,6 @@ the recommended first `bc-review` date (see below).
 |---|---|
 | `bc-decompose` | Requirements exist (BRD/spec) but their BC mapping does not — run it BEFORE this skill; it drafts the briefs this skill consumes |
 | `bc-bootstrap` | The BC does not exist yet — this skill |
-| `bc-refinement` | The BC's skill docs exist and need aligning with the business |
-| `bc-enhancement` | The BC's code exists and must change behaviour |
+| `bc-refine-spec` | The BC's skill docs exist and need aligning with the business |
+| `bc-change-code` | The BC's code exists and must change behaviour |
 | `bc-review` | Audit an existing BC's spec, then verify findings in code |

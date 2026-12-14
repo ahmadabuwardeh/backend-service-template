@@ -26,7 +26,7 @@ closes it deliberately:
 **Input:** a BRD/PRD/spec/notes document (any format the developer can provide).
 **Output:** an approved **context map** (every requirement assigned to exactly one
 BC, or explicitly parked), and one **draft `bc-brief.md` per bounded context**
-under `docs/briefs/`, ready to feed `bc-bootstrap` (new BCs) or `bc-enhancement`
+under `docs/briefs/`, ready to feed `bc-bootstrap` (new BCs) or `bc-change-code`
 (existing BCs).
 
 **Golden rule: nothing is silently dropped.** Every requirement in the source
@@ -75,7 +75,7 @@ complete** — a missed requirement here is missed everywhere downstream.
 ## Phase 2 — Cluster by Ownership
 
 Group the inventory rows by reason-to-change, using these signals (same signals as
-`bc-refinement` Phase 1.5, applied in reverse — composing instead of splitting):
+`bc-refine-spec` Phase 1.5, applied in reverse — composing instead of splitting):
 
 - Same data / same aggregate touched
 - Same lifecycle advanced
@@ -137,7 +137,7 @@ structure, with three extra disciplines:
 
 For each **existing** BC, produce its enhancement list (requirement numbers +
 one-line change descriptions) in the decomposition report — these route to
-`bc-enhancement` (or `bc-refinement` first if the design changes), not to a brief.
+`bc-change-code` (or `bc-refine-spec` first if the design changes), not to a brief.
 
 Save the full report (map + briefs index) to
 `docs/briefs/<document-name>-decomposition.md`.
@@ -152,7 +152,7 @@ Close with the routing summary:
 Requirements: <n> total → <n> to new BCs · <n> to existing BCs · <n> unassigned
 New BC briefs (review with PO, then /bc-bootstrap):
   - docs/briefs/<bc>.md
-Existing BC changes (route to /bc-enhancement):
+Existing BC changes (route to /bc-change-code):
   - <bc>: R…, R…
 Unassigned (needs a decision before anything is built):
   - R…: <why>
@@ -182,6 +182,6 @@ The briefs move from `docs/briefs/` into `.claude/skills/<bc>/bc-brief.md` when
 |---|---|
 | `bc-decompose` | Requirements exist but their BC mapping does not — this skill |
 | `bc-bootstrap` | A (reviewed) brief exists for a new BC — build it |
-| `bc-enhancement` | The map routed requirements to an existing BC |
-| `bc-refinement` | The map revealed an existing BC's docs are wrong |
+| `bc-change-code` | The map routed requirements to an existing BC |
+| `bc-refine-spec` | The map revealed an existing BC's docs are wrong |
 | `bc-review` | Audit an existing BC |

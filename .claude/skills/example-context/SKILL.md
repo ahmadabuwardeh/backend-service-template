@@ -15,7 +15,7 @@ description: >
 
   TEMPLATE NOTE: this BC is the template's worked reference. It exists to be read
   and copied — replace it with your first real BC and delete it once it has served
-  its purpose. Its structure is what bc-refinement Phase 5a produces.
+  its purpose. Its structure is what bc-refine-spec Phase 5a produces.
 -->
 
 # Example Context (Announcements) — Bounded Context
@@ -40,7 +40,7 @@ description: >
 - `domain-model.md` — aggregate, VO, enums, table definition, design decisions
 - `bdd-scenarios.md` — Gherkin acceptance scenarios for the full lifecycle
 - `notification-gateway-acl.md` — the outbound notification gateway contract
-- `agent-decisions.md` — BC-scoped concluded decisions
+- `decisions.md` — BC-scoped concluded decisions
 - `docs/frontend/example-context-api.integration.ts` — **the FE contract**. Endpoint
   shapes, permissions, behavioural notes, and thin client helpers
 

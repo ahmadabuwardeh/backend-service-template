@@ -61,12 +61,12 @@ flowchart TD
     START([I need to build or change something]) --> EXISTS{Does this feature\narea exist yet?}
     EXISTS -- no --> BOOT[/bc-bootstrap/]
     EXISTS -- yes --> BUG{Is it a bug\nin production?}
-    BUG -- yes --> HOTFIX[/bc-enhancement — Bugfix Mode/]
+    BUG -- yes --> HOTFIX[/bc-change-code — Bugfix Mode/]
     BUG -- no --> BEHAV{Will anything\nbehave differently?}
     BEHAV -- no --> TINY[No command — just do it,\ncommit with 'skill-sync: none']
-    BEHAV -- yes --> ENH[/bc-enhancement/]
+    BEHAV -- yes --> ENH[/bc-change-code/]
 
-    SIDE1([The docs don't match reality]) --> REF[/bc-refinement/]
+    SIDE1([The docs don't match reality]) --> REF[/bc-refine-spec/]
     SIDE2([I want a quality check]) --> REV[/bc-review/]
     SIDE3([My changes are done — tidy them for review]) --> CLEAN[/diff-cleanup/]
 ```
@@ -75,10 +75,10 @@ flowchart TD
 | --- | --- | --- |
 | **I have a requirements document (BRD/PRD) and don't know how to split it** | `/bc-decompose <path to the document>` | Claude lists every requirement, proposes which feature area each belongs to (existing or new), you approve the split, and it drafts one intake form per new area |
 | **I'm building a brand-new feature area** | `/bc-bootstrap <name> — <what it does>` | Claude interviews you (or reads your intake form), writes the docs, **you approve the scenarios**, then it builds the code and tests layer by layer |
-| **I'm adding to or changing an existing feature area** | `/bc-enhancement <the change>` | Claude works out which area owns the change (and confirms with you), hunts for leftover old behaviour, updates the docs first, then the code |
-| **I'm fixing a bug in production** | `/bc-enhancement Bugfix Mode — <the bug>` | The scenario is corrected and a failing test is written **before** the fix — even in a hurry |
+| **I'm adding to or changing an existing feature area** | `/bc-change-code <the change>` | Claude works out which area owns the change (and confirms with you), hunts for leftover old behaviour, updates the docs first, then the code |
+| **I'm fixing a bug in production** | `/bc-change-code Bugfix Mode — <the bug>` | The scenario is corrected and a failing test is written **before** the fix — even in a hurry |
 | **Small technical change, nothing behaves differently** | no command | Just do it; commit with `[skill-sync: none]` in the message |
-| **The docs don't match how things really work** | `/bc-refinement <name>` | Claude interviews you and fixes the docs — never the code |
+| **The docs don't match how things really work** | `/bc-refine-spec <name>` | Claude interviews you and fixes the docs — never the code |
 | **I want a quality check on a feature area** | `/bc-review <name> full` | Claude audits the docs, then verifies every concern in the code; findings are saved with the area so they're never lost |
 | **My changes are done — tidy them before review** | `/diff-cleanup` | Claude removes its own leftovers from the changes: debug lines, commented-out code, pointless comments. Nothing else is touched |
 
@@ -92,7 +92,7 @@ point it at the intake form: `/bc-bootstrap <name> — brief: docs/briefs/<name>
 product owner; leave unknowns as `?`, Claude will ask rather than guess. A filled
 example: `.claude/skills/example-context/bc-brief.md`.)
 
-**`/bc-enhancement`** — Claude stops for you exactly twice. **The briefing** comes
+**`/bc-change-code`** — Claude stops for you exactly twice. **The briefing** comes
 first: what it found in the code, and questions like *"now that X exists, should the
 old way still happen?"* Answer carefully. Saying "keep both" without thinking is how
 the same job ends up running twice in two places. **The sign-off** comes second: the
@@ -104,7 +104,7 @@ behaviour, so Claude never runs it — a hook stops it if it tries. Claude then
 writes the tests, watches them fail, and
 implements until they pass — including tests proving the old behaviour is gone.
 If the change turns out to be a redesign (something a product owner would care
-about), Claude will run `/bc-refinement` first to agree the new design, then
+about), Claude will run `/bc-refine-spec` first to agree the new design, then
 implement it.
 
 ---
@@ -147,9 +147,9 @@ to reviewers — use it only when it's true.
   up a feature area, and before a release — an open question in shipping code is a
   decision being made by accident.
 - When a question gets answered: delete its `[OPEN]` tag **and** write the answer
-  in that area's `agent-decisions.md` (what was asked → what we found → what we
+  in that area's `decisions.md` (what was asked → what we found → what we
   decided), in the same piece of work.
-- Never edit old entries in `agent-decisions.md` — add a new one that replaces
+- Never edit old entries in `decisions.md` — add a new one that replaces
   them. The log is only useful if history can be trusted.
 
 ## Common mistakes
@@ -195,5 +195,5 @@ to reviewers — use it only when it's true.
 | **BC brief** | A one-page intake form: what a new feature area should do, filled in with the product owner |
 | **BRD / PRD** | A requirements document from the product side |
 | **`[OPEN · name]`** | An unanswered question, tagged with who should answer it |
-| **`agent-decisions.md`** | The logbook of decisions and the reasons behind them |
+| **`decisions.md`** | The logbook of decisions and the reasons behind them |
 | **Port / adapter / stub** | The plug socket between our code and an outside system; the stub is a built-in fake so everything runs locally without the real system |

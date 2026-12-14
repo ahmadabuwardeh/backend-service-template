@@ -68,10 +68,10 @@ That's it. No folders moved, no code touched.
 ## Phase 1 — Write the memory, one area at a time
 
 For each area — **starting with the one or two you change most often**, not all of
-them — run `/bc-refinement <area>`. It interviews you about actual business
+them — run `/bc-refine-spec <area>`. It interviews you about actual business
 behaviour, reads the code, and writes the skill folder: `SKILL.md` with the TL;DR
 block, `bdd-scenarios.md` describing what the code does **today**, `domain-model.md`,
-and an `agent-decisions.md` seeded with anything you decided during the mapping.
+and an `decisions.md` seeded with anything you decided during the mapping.
 
 Three rules keep this honest:
 
@@ -81,7 +81,7 @@ Three rules keep this honest:
   a handful of these, and that's the system working.
 - **Scenarios record observed behaviour, including the ugly parts.** If the code
   double-sends an email on retry, the scenario says so. A wrong-but-accurate spec can
-  be fixed deliberately later (`/bc-enhancement`); a flattering spec poisons the
+  be fixed deliberately later (`/bc-change-code`); a flattering spec poisons the
   AI's memory from day one.
 - **Don't document everything up front.** An area nobody touches can wait until the
   first time someone needs to touch it — writing its docs is then simply the first
@@ -148,17 +148,17 @@ docs), and the session start protocol all work identically in any repo.
 From here the daily flow is the same as in a template-born project, with one
 strangler-style twist:
 
-- **Changing behaviour in a mapped area** → `/bc-enhancement`, exactly as the
+- **Changing behaviour in a mapped area** → `/bc-change-code`, exactly as the
   developer guide describes. The ghost-behaviour audit matters *more* in legacy code,
   not less.
-- **A production bug** → `/bc-enhancement` Bugfix Mode. The failing-test-first rule
+- **A production bug** → `/bc-change-code` Bugfix Mode. The failing-test-first rule
   doesn't care how old the code is.
 - **A genuinely new capability** → `/bc-bootstrap`. The new module lands as a proper
   `src/<area>/` slice with the four layers — clean structure arrives with new code,
   never by rewriting old code. When new code needs something from a legacy area, put
   a port in front of it: the new area depends on the port, and the legacy code
   becomes just one adapter behind it.
-- **Touching an undocumented area for the first time** → run `/bc-refinement` on it
+- **Touching an undocumented area for the first time** → run `/bc-refine-spec` on it
   as step one of the task, then proceed. Add its `skill-map.conf` lines in the same
   PR. This is how the documented share of the codebase grows — need-driven, never as
   a big-bang documentation project.
@@ -185,8 +185,8 @@ Nobody ever scheduled "the great migration".
 | Piece | Existing non-DDD project |
 | --- | --- |
 | Skill files as AI memory | ✔ as-is — it's a documentation overlay |
-| `/bc-refinement`, `/bc-review`, `/bc-decompose` | ✔ as-is |
-| `/bc-enhancement` (+ Bugfix Mode) | ✔ as-is, once the area has skill files |
+| `/bc-refine-spec`, `/bc-review`, `/bc-decompose` | ✔ as-is |
+| `/bc-change-code` (+ Bugfix Mode) | ✔ as-is, once the area has skill files |
 | `/bc-bootstrap` | ✔ for new modules inside the old repo |
 | Session protocol, git safety, `/diff-cleanup`, `[OPEN]` / decision logs | ✔ as-is |
 | `check:skill-sync` | ✔ with `.claude/skill-map.conf` |

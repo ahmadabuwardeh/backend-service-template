@@ -1,5 +1,5 @@
 ---
-name: bc-enhancement
+name: bc-change-code
 description: >
   Implement a change, enhancement, or PR-feedback fix to an already-built Bounded
   Context — with ghost-behavior detection. Also handles production bugs via its
@@ -9,7 +9,7 @@ description: >
 argument-hint: "<the change or bug, in one or two sentences>"
 ---
 
-# BC Enhancement — Implementing Changes to a Built BC
+# BC Change Code — Implementing Changes to a Built BC
 
 **Arguments** — the change to make, or the production bug for Bugfix Mode: $ARGUMENTS
 
@@ -522,7 +522,7 @@ Then propose a commit message but do **not** commit, rebase, or push — git act
 require the developer's explicit approval (`CLAUDE.md` § Change Hygiene & Git
 Safety).
 
-End every enhancement session with:
+End every `bc-change-code` session with:
 
 ```
 ## Enhancement Complete — [bc-name] BC
@@ -627,7 +627,7 @@ or log it as a separate task. Do not silently build on top of drifted code.
 | Skill | When to use |
 |---|---|
 | `bc-bootstrap` | The BC does not exist yet — creating skill folder and code from scratch |
-| `bc-refinement` | Designing or updating the SKILL documentation files — no source code changes |
-| `bc-enhancement` | Implementing a behaviour change in already-written source code |
+| `bc-refine-spec` | Designing or updating the SKILL documentation files — no source code changes |
+| `bc-change-code` | Implementing a behaviour change in already-written source code |
 | `bc-review` | Read-only audit: spec weaknesses, then verification of each finding in code |
-| `bc-refinement` then `bc-enhancement` | When the design itself needs to change AND then be implemented — run refinement first to lock the new skill, then enhancement to implement it |
+| `bc-refine-spec` then `bc-change-code` | When the design itself needs to change AND then be implemented — run `bc-refine-spec` first to lock the new skill, then `bc-change-code` to implement it |

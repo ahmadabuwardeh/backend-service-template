@@ -6,7 +6,7 @@
   scenario here has not been specified, and a scenario whose ID no test carries has
   not been implemented.
 
-  Rules (bc-refinement Phase 5c):
+  Rules (bc-refine-spec Phase 5c):
   - One `Feature:` block per significant capability.
   - Per feature, cover: happy path, idempotency, boundary conditions, failure
     paths, and the integration path (how an external system's response is handled).

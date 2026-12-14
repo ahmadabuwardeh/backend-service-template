@@ -3,7 +3,7 @@
 > **Status: OPTIONAL.** This template is single-tenant by default. Schema-per-tenant
 > is an architectural choice, not part of the DDD → BDD → TDD methodology — adopt it
 > only if the product is genuinely multi-tenant with hard isolation requirements, and
-> record the adoption in `docs/agent-decisions.md`. This write-up preserves the design
+> record the adoption in `docs/decisions.md`. This write-up preserves the design
 > from the production service this template was extracted from, so a project that
 > needs it does not rediscover the sharp edges.
 

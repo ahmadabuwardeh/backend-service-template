@@ -62,11 +62,11 @@ Every feature follows the same traceable sequence:
 5. **AI generates tests** — executable tests from the approved scenarios.
 6. **AI generates code** — implementation that satisfies the tests.
 7. **Ghost behaviour audit** — verify the implementation against expected behaviour;
-   hunt down old code paths the change should have removed (see `bc-enhancement`).
+   hunt down old code paths the change should have removed (see `bc-change-code`).
 8. **Session sync** — capture learnings and synchronize the skill files with the code
    (see the Session Start Protocol in `CLAUDE.md`).
 9. **Decision log** — persist architectural and implementation decisions
-   (`agent-decisions.md`, Asked → Findings → Decision).
+   (`decisions.md`, Asked → Findings → Decision).
 
 Steps 7–9 are the ones teams skip, and they are the ones that make the loop survive
 contact with the second developer, the third month, and the next requirement change.
@@ -106,7 +106,7 @@ reads them before touching a single line of code.
     domain-model.md     types, aggregates, enums, schema
     bdd-scenarios.md    Gherkin acceptance scenarios
     <integration>-acl.md  one file per external system
-    agent-decisions.md  concluded decisions, append-only
+    decisions.md        concluded decisions, append-only
 ```
 
 - **Living specification** — the source of truth for what a context does; not tribal
@@ -125,15 +125,15 @@ Two rules keep the system honest:
 2. **Skill files are specs, not changelogs** — they describe current behaviour in
    positive terms. History lives in git; a spec that narrates its own past corrupts
    the ground truth the next session depends on. (Full litmus test in
-   `bc-enhancement`, Phase 3.)
+   `bc-change-code`, Phase 3.)
 
 ## The decision log
 
 Architectural decisions are captured **once**, in Asked → Findings → Decision/Action
 form, and reused instead of rediscovered. A debate closed in June does not reopen in
 September — on this team or any other. BC-scoped decisions live with the BC
-(`.claude/skills/<bc-name>/agent-decisions.md`, append-only); only genuinely
-cross-cutting conclusions go in `docs/agent-decisions.md`.
+(`.claude/skills/<bc-name>/decisions.md`, append-only); only genuinely
+cross-cutting conclusions go in `docs/decisions.md`.
 
 ## What this enables across teams
 
@@ -145,7 +145,7 @@ None of this is specific to one project — the pattern is the product:
   build against each other without blocking.
 - **Faster onboarding** — a new hire reads one skill folder per context (starting
   from its TL;DR block), not the whole codebase.
-- **Institutional memory** — `agent-decisions.md` closes debates permanently.
+- **Institutional memory** — `decisions.md` closes debates permanently.
 - **Consistent architecture** — every BC follows the same shape; engineers move
   between projects without relearning structure.
 - **Lighter QA load** — BDD scenarios are the QA spec; QA validates edge cases, not

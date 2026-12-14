@@ -14,7 +14,7 @@
   - This file is INPUT, not the spec. After bootstrap it stays in the BC's skill
     folder as provenance of what was asked for; the living specification is
     SKILL.md and its companions. Never update this file to reflect later changes —
-    that is what bc-refinement and the skill files are for.
+    that is what bc-refine-spec and the skill files are for.
 -->
 
 ## 1. Purpose (one paragraph)

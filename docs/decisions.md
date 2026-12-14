@@ -1,11 +1,11 @@
-# Agent Decisions — Cross-Cutting
+# Decisions — Cross-Cutting
 
 Concluded discussions that span many BCs: methodology decisions, workflow rules,
 architectural choices. Format per entry: **Asked → Findings → Decision/Action**. Log
 only final conclusions — never in-progress deliberation.
 
 **BC-scoped decisions do not belong here.** They go in
-`.claude/skills/<bc-name>/agent-decisions.md`, which is append-only: never edit or
+`.claude/skills/<bc-name>/decisions.md`, which is append-only: never edit or
 delete older entries; when a decision changes, add a new dated entry that states what
 it supersedes.
 
@@ -236,5 +236,35 @@ material out.
   into `CLAUDE.md` itself.
 - One rule that was implied is now stated: an agent never writes the `> Signed off:`
   line of a `bdd-scenarios.md`.
+
+> Promoted to CLAUDE.md on 2026-12-14
+
+## Names say what a file holds and what a skill touches (2026-12-14)
+
+**Asked:** Parked from the naming review of 2026-12-13: rename the decision logs and
+the two process skills that are easy to mix up, and settle on one project name.
+
+**Findings:**
+
+- `agent-decisions.md` suggested that the agent makes the decisions; in this process
+  people decide and the agent logs. 17 files named it.
+- `bc-refinement` and `bc-enhancement` named how big a change is, not what it touches
+  — one edits a BC's spec only, the other its code — so the developer guide needed a
+  decision tree to tell them apart. About 20 files named them.
+- The project had three names: `AI-Powered-Backend-Template` on GitHub, and
+  `backend-service-template` in `package.json` and the local folder. No file in the
+  repo names the GitHub repo.
+
+**Decision/Action:**
+
+- The logs are `decisions.md`: this file, each BC's `.claude/skills/<bc>/decisions.md`
+  and the template's. `check:skill-sync` knows only the new name, so a project built
+  from an older copy renames its logs when it takes this change.
+- `bc-refinement` is now `bc-refine-spec`, and `bc-enhancement` is `bc-change-code`;
+  the slash commands follow.
+- Older log entries and example-context's frozen `bc-brief.md` keep the old names:
+  they record what was true when they were written.
+- The project is `backend-service-template` everywhere: the developer renames the
+  GitHub repo to match, and the git remote follows.
 
 > Promoted to CLAUDE.md on 2026-12-14

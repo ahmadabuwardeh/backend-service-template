@@ -6,7 +6,7 @@ methodology, not just a folder layout. Cloning this gives you:
 - **The DDD → BDD → TDD methodology, written down** — `docs/methodology.md` is the
   why; `CLAUDE.md` is the operating contract that enforces it.
 - **The agent process skills** — `.claude/skills/bc-decompose`, `bc-bootstrap`,
-  `bc-refinement`, `bc-enhancement` and `bc-review` define how an AI agent turns a
+  `bc-refine-spec`, `bc-change-code` and `bc-review` define how an AI agent turns a
   BRD into a context map with per-BC briefs, creates a bounded context from
   scratch, refines specs, changes built code (with ghost behaviour detection and a
   bugfix mode), and audits a BC (with persisted findings). These are the point of
@@ -17,7 +17,7 @@ methodology, not just a folder layout. Cloning this gives you:
   `check-skill-sync.sh` code-and-docs-move-together).
   All host-agnostic — wire the same steps into whichever CI the team adopts later.
 - **Claude Code slash commands** — `/bc-decompose`, `/bc-bootstrap`,
-  `/bc-refinement`, `/bc-enhancement`, `/bc-review`, `/diff-cleanup`, one file each
+  `/bc-refine-spec`, `/bc-change-code`, `/bc-review`, `/diff-cleanup`, one file each
   in `.claude/skills/`. Each BC's spec folder sits beside them and is a skill too, so
   Claude loads it when a task touches that BC.
 - **Change hygiene & git safety** — the agent formats only its own changes
@@ -95,7 +95,7 @@ docs/
   testing.md                     what each layer of a BC must test
   frontend-contracts.md          the two-sided FE contract pattern
   release-process.md             branch/release model (team convention — adapt)
-  agent-decisions.md             cross-cutting decision log
+  decisions.md                   cross-cutting decision log
   patterns/                      optional patterns (multi-tenancy, money, …)
   frontend/                      per-BC FE integration contracts
 .claude/
@@ -105,8 +105,8 @@ docs/
   skills/                        each folder is a skill and a slash command
     bc-decompose/                process skill: BRD → context map → per-BC briefs
     bc-bootstrap/                process skill: create a new BC from scratch
-    bc-refinement/               process skill: align skill docs with the business
-    bc-enhancement/              process skill: change built code, kill ghosts (+ bugfix mode)
+    bc-refine-spec/              process skill: align skill docs with the business
+    bc-change-code/              process skill: change built code, kill ghosts (+ bugfix mode)
     bc-review/                   process skill: two-phase BC audit, persisted findings
     diff-cleanup/                process skill: pre-review noise removal, diff-scoped
     example-context/             the reference BC's living specification

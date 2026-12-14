@@ -71,7 +71,7 @@ Walk every added/changed line and remove, within scope:
 - **Deliberate logs** — the ones a failure policy or observability design calls
   for, as documented in the BC's skill files.
 
-The litmus test is `bc-enhancement`'s Phase 3 rule applied to code: could someone
+The litmus test is `bc-change-code`'s Phase 3 rule applied to code: could someone
 who never saw the editing session understand this comment? If it only makes sense
 as commentary *on the change*, it goes; if it explains *the code*, it stays.
 
@@ -104,7 +104,7 @@ Verification: build ✓ · tests ✓ · diff size <before> → <after> lines
 - **Never widen the diff.** No drive-by fixes, no formatting of untouched lines,
   no opening unrelated files.
 - **Run before review, after the work is done** — `bc-bootstrap` and
-  `bc-enhancement` both call for this pass before their close reports. It also
+  `bc-change-code` both call for this pass before their close reports. It also
   runs standalone on any branch: `/diff-cleanup`.
 - **Git actions still need approval** — this skill edits the working tree; it
   never commits (see `CLAUDE.md` § Change Hygiene & Git Safety).

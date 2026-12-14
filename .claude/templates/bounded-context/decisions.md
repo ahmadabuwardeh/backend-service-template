@@ -1,8 +1,8 @@
-# <BC Name> — Agent Decisions
+# <BC Name> — Decisions
 
 BC-scoped conclusions for <BC Name>. Format per entry: **Asked → Findings → Decision/Action**.
 
-Do not duplicate entries into the global `docs/agent-decisions.md` scratchpad unless the
+Do not duplicate entries into the global `docs/decisions.md` scratchpad unless the
 decision is truly cross-cutting (methodology, workflow, architecture across BCs).
 
 This file is **append-only**. Never edit or delete older entries. Add a new dated entry

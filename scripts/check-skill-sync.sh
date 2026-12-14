@@ -15,7 +15,7 @@
 # else $BASE_REF, else `base-ref` in .claude/methodology.conf (default origin/main).
 #
 # What counts as "the specification changed": any file in .claude/skills/<area>/
-# EXCEPT reviews/, agent-decisions.md and bc-brief.md. A saved review report, a
+# EXCEPT reviews/, decisions.md and bc-brief.md. A saved review report, a
 # decision-log entry or the frozen intake brief does not describe current behaviour,
 # so it cannot stand in for a spec update.
 #
@@ -161,10 +161,10 @@ for bc in $changed_areas; do
   }
 
   spec_changes="$(grep -E "^\.claude/skills/$bc/" <<<"$CHANGED" |
-    grep -vE "^\.claude/skills/$bc/(reviews/|agent-decisions\.md$|bc-brief\.md$)" || true)"
+    grep -vE "^\.claude/skills/$bc/(reviews/|decisions\.md$|bc-brief\.md$)" || true)"
   if [ -z "$spec_changes" ]; then
     echo "ERROR: code owned by '$bc' changed but its specification in .claude/skills/$bc/ did not."
-    echo "          (reviews/, agent-decisions.md and bc-brief.md do not count — they do not"
+    echo "          (reviews/, decisions.md and bc-brief.md do not count — they do not"
     echo "          describe current behaviour.) Update SKILL.md / bdd-scenarios.md /"
     echo "          domain-model.md / *-acl.md in the same PR, or — if a commit's changes are"
     echo "          implementation details only — add [skill-sync: none] to THAT commit's message."

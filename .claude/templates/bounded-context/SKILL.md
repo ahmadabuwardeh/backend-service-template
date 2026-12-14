@@ -16,7 +16,7 @@ description: >
     4. Register the BC in the skill table in CLAUDE.md
     5. Follow docs/new-bounded-context.md for the full workflow
 
-  The structure below matches what bc-refinement Phase 5a produces. See
+  The structure below matches what bc-refine-spec Phase 5a produces. See
   .claude/skills/example-context/ for a fully worked example of every section.
 
   MAINTENANCE: update this file whenever you add or change functionality in
@@ -40,7 +40,7 @@ description: >
 - `domain-model.md` — aggregates, VOs, enums, table definitions, design decisions
 - `bdd-scenarios.md` — Gherkin acceptance scenarios
 - `<integration>-acl.md` — one per external system this BC integrates with
-- `agent-decisions.md` — BC-scoped concluded decisions (Asked → Findings → Decision)
+- `decisions.md` — BC-scoped concluded decisions (Asked → Findings → Decision)
 - `bc-brief.md` — the original intake form this BC was bootstrapped from; provenance
   only, never updated after bootstrap (the living spec is this file)
 - `reviews/` — persisted `bc-review` reports with per-finding status (created by the

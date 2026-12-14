@@ -83,15 +83,15 @@ from the BC skill table. A task that leaves the API surface alone leaves
 `docs/frontend/` alone; `check:skill-sync` fails a push that changes an FE-facing
 `presentation/` without its contract.
 
-### Agent decisions log
+### Decision log
 
 Concluded discussions — methodology decisions, workflow rules, architectural choices —
 are logged as **Asked → Findings → Decision/Action**; deliberation still in progress is
 not.
 
 - **BC-scoped decisions** (domain rules, ACL contracts, orchestration, answered open
-  questions) go in `.claude/skills/<bc-name>/agent-decisions.md`, created if missing;
-  the root `docs/agent-decisions.md` takes **cross-cutting and methodology** decisions
+  questions) go in `.claude/skills/<bc-name>/decisions.md`, created if missing;
+  the root `docs/decisions.md` takes **cross-cutting and methodology** decisions
   only.
 - BC logs are **append-only**: a changed decision gets a new dated entry that
   supersedes the old one.
@@ -114,7 +114,7 @@ central list, which would drift from the tags within a week.
 - Prose that mentions the convention puts it in backticks (`` `[OPEN]` ``), so the
   sweep skips it.
 - **Closing an item** takes both, in the same task: remove the tag, and log the
-  conclusion in the BC's `agent-decisions.md`. Without the log entry the answer is
+  conclusion in the BC's `decisions.md`. Without the log entry the answer is
   lost; without removing the tag, a zombie question stays open.
 
 ---
@@ -195,7 +195,7 @@ from code. **Always read the relevant skill before touching code in that area.**
 | <Your first BC> | `.claude/skills/<bc-name>/SKILL.md` |
 
 - **Companion files** (`domain-model.md`, `bdd-scenarios.md`, `*-acl.md`,
-  `agent-decisions.md`) are listed at the top of each `SKILL.md`; an FE-facing BC's
+  `decisions.md`) are listed at the top of each `SKILL.md`; an FE-facing BC's
   client contract is `docs/frontend/<bc>-api.integration.ts`.
 - **Loading:** Claude Code loads a BC's `SKILL.md` by itself when a task matches its
   front-matter `description`, which must therefore carry the BC's domain vocabulary;
@@ -204,7 +204,7 @@ from code. **Always read the relevant skill before touching code in that area.**
   classifier): expect that prompt when a session updates a spec.
 - **Context economy:** each `SKILL.md` opens with a ~10-line **TL;DR block** for
   triage and stays under ~600 lines; detail moves to companion files, never the
-  rationale (`bc-refinement` § Context Economy).
+  rationale (`bc-refine-spec` § Context Economy).
 - **A new BC:** copy `.claude/templates/bounded-context/` to `.claude/skills/<bc-name>/`
   (named per § Naming Conventions), follow `docs/new-bounded-context.md`, and register
   the BC in the table above in the same task.
@@ -221,7 +221,7 @@ node/bash, ready to wire into whichever CI the team adopts; each script's header
 documents its mechanics.
 
 - **`npm run check:skill-sync`** fails when a branch changes `src/<bc>/**` without the
-  BC's specification — its skill folder, where `reviews/`, `agent-decisions.md` and
+  BC's specification — its skill folder, where `reviews/`, `decisions.md` and
   `bc-brief.md` don't count — or an FE-facing BC's `presentation/` without its
   contract. Escape hatches go in a commit message, where a reviewer can challenge
   them: `[skill-sync: none]` (implementation details only), `[fe-sync: none]` (API
@@ -255,12 +255,12 @@ process means editing that file and nothing else.
 | --- | --- | --- |
 | `/bc-decompose` | **A requirements document** — writes no code or skill folders | A BRD/PRD/spec with no known BC mapping: requirement inventory → approved context map → a draft `bc-brief.md` per BC in `docs/briefs/` |
 | `/bc-bootstrap` | **Nothing yet** — creates skill folder + code | A NEW BC: brief/interview → cohesion check → signed-off scenarios → vertical slice |
-| `/bc-refinement` | **Skill docs only** — never source | Aligning an existing BC's skill files with actual business behaviour |
-| `/bc-enhancement` | **Live source code** — with ghost-behavior detection | A behavioural change to a built BC; its **Bugfix Mode** handles production incidents |
+| `/bc-refine-spec` | **Skill docs only** — never source | Aligning an existing BC's skill files with actual business behaviour |
+| `/bc-change-code` | **Live source code** — with ghost-behavior detection | A behavioural change to a built BC; its **Bugfix Mode** handles production incidents |
 | `/bc-review` | **Read-only** — spec, then code | Auditing one BC: spec weaknesses first, then each finding verified in code and tests |
 | `/diff-cleanup` | **The current diff only** — behaviour-neutral | The pre-review pass over your own changes, before every close report |
 
-Review reports persist in `.claude/skills/<bc>/reviews/`; `bc-enhancement` Phase 0
+Review reports persist in `.claude/skills/<bc>/reviews/`; `bc-change-code` Phase 0
 reads the findings still `Open`, and a fix updates their status in the same task.
 Every process skill's plan follows § Frontend contracts are part of the plan.
 

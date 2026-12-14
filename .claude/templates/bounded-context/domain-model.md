@@ -4,7 +4,7 @@ Implementation contract for the <BC Name> BC. See `SKILL.md` for purpose, rules 
 lifecycle.
 
 <!--
-  This file is what the implementation must match. bc-refinement Phase 5b defines
+  This file is what the implementation must match. bc-refine-spec Phase 5b defines
   the required sections; .claude/skills/example-context/domain-model.md is a fully
   worked example. Delete the guidance comments as you fill it in.
 -->

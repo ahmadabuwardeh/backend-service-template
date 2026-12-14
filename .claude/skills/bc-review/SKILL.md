@@ -366,7 +366,7 @@ pays for the audit twice. After the final report is approved:
 2. This reviews folder is the ONE exception to "do not modify files" — it stores
    review output; it never touches specs or source.
 3. Consumers of the folder:
-   - `bc-enhancement` Phase 0 reads the latest report and lists still-`Open`
+   - `bc-change-code` Phase 0 reads the latest report and lists still-`Open`
      findings that intersect the change (see that skill).
    - A finding fixed later gets its status line updated to `Fixed in <ref>` in the
      same task as the fix — statuses are the only lines ever edited in a persisted

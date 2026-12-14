@@ -5,8 +5,8 @@
 > your product carries monetary amounts, this is the convention the production
 > service this template was extracted from settled on, preserved so the sharp edges
 > are not rediscovered. On adoption: record the decision in
-> `docs/agent-decisions.md`, add the rule to your `CLAUDE.md` code-style list, and
-> treat it as a standing rule during `bc-refinement`.
+> `docs/decisions.md`, add the rule to your `CLAUDE.md` code-style list, and
+> treat it as a standing rule during `bc-refine-spec`.
 
 ## The convention
 

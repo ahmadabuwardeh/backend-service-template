@@ -7,7 +7,7 @@ copy their *shape*, never their domain.
 **The `bc-bootstrap` process skill (`.claude/skills/bc-bootstrap/SKILL.md`) runs this
 walkthrough with an agent** — interview, cohesion check, scenario sign-off gate, then
 the layer-by-layer build. This document is the same process in human-readable form;
-the skill is the enforced version. (`bc-refinement` and `bc-enhancement` both assume
+the skill is the enforced version. (`bc-refine-spec` and `bc-change-code` both assume
 the BC already exists — neither is a greenfield generator.)
 
 ---
@@ -16,7 +16,7 @@ the BC already exists — neither is a greenfield generator.)
 
 Before anything else, answer in one paragraph: what does this BC own, what triggers
 it, what outcomes does it produce — and which adjacent BCs own the things it does
-*not*? Run the cohesion signals from `bc-refinement` Phase 1.5: if the description
+*not*? Run the cohesion signals from `bc-refine-spec` Phase 1.5: if the description
 needs "and" to hold together, it is probably two BCs. Get this paragraph reviewed;
 it becomes the skill's Purpose section.
 
@@ -106,7 +106,7 @@ updates it (`CLAUDE.md` § Frontend contracts are part of the plan).
   (`check-skill-sync` — also on the pre-push hook — enforces that code and skills
   moved together, but it cannot judge whether the docs are *right* — that part is
   still yours.)
-- Log non-obvious decisions in `.claude/skills/<bc-name>/agent-decisions.md`
+- Log non-obvious decisions in `.claude/skills/<bc-name>/decisions.md`
   (Asked → Findings → Decision).
 - Run the `diff-cleanup` pass over the new code — a reference-quality BC ships
   without scaffolding noise — then propose the commit; committing itself waits for
@@ -116,11 +116,11 @@ updates it (`CLAUDE.md` § Frontend contracts are part of the plan).
 ## Common mistakes this walkthrough exists to prevent
 
 - **Code first, docs later.** "Later" reliably means never; the next agent session
-  then treats stale docs as truth (Phase 0 of `bc-enhancement` does exactly that).
+  then treats stale docs as truth (Phase 0 of `bc-change-code` does exactly that).
 - **Skipping the stub adapter.** The first consumer of your port is your own test
   suite and the frontend team — both need the BC to run with nothing provisioned.
 - **A port for a BC that doesn't exist yet.** YAGNI contamination — see the standing
-  rule in `bc-refinement`.
+  rule in `bc-refine-spec`.
 - **String-wrapper VO classes.** If it has no invariant and no behaviour, it is a
   `type` alias.
 - **Unpaginated lists / nondeterministic ordering.** Both are standing rules; both
