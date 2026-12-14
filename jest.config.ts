@@ -46,6 +46,10 @@ export default {
     gatedContexts.map((bc) => [`./src/${bc}/`, { statements: COVERAGE_MIN, lines: COVERAGE_MIN }]),
   ),
   testRegex: '.*\\.spec\\.ts$',
+  // Claude Code keeps worktree sessions under .claude/worktrees/: full copies of this
+  // repo, whose tests are theirs to run, not this checkout's.
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/\\.claude/'],
+  modulePathIgnorePatterns: ['<rootDir>/\\.claude/'],
   transform: {
     '^.+\\.ts$': 'ts-jest',
   },
