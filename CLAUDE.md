@@ -271,8 +271,9 @@ table above in the same task.
 
 The hooks are split by cost so nobody is tempted into `--no-verify`:
 **pre-commit** is fast (`npx tsc --noEmit`, seconds); **pre-push** is the full proof
-— lint, unit tests, e2e smoke, and the two checks below. All are plain node/bash,
-host-agnostic; wire the same steps into whichever CI the team adopts later:
+— lint, unit tests held to the coverage bar (§ Unit Testing Standards), e2e smoke, and
+the two checks below. All are plain node/bash, host-agnostic; wire the same steps into
+whichever CI the team adopts later:
 
 - **`npm run check:skill-sync`** (`scripts/check-skill-sync.sh [<base-ref>]`) —
   compares the branch against `base-ref` in `.claude/methodology.conf` (a base ref
@@ -394,9 +395,11 @@ document them here when you do. Reusable write-ups live in `docs/patterns/`.
 - **No log-based assertions** — test actual outcomes
 - **No unnecessary mocks** — only mock what's required
 - **Isolated** — tests must not depend on each other
-- **Coverage target:** ≥80% statements and lines on every new BC — **⚙ Team
-  convention:** enforced by a SonarCloud quality gate in the source project; wire up
-  your own gate (`sonar-project.properties` is included) or enforce it in CI directly.
+- **Coverage bar:** ≥80% of statements and lines on every BC, each measured on its own.
+  `npm run test:cov` fails below it (a per-BC `coverageThreshold` in `jest.config.ts`)
+  and the pre-push hook runs it; ports, ORM models, enums, module files and bootstrap
+  code do not count. **⚙ Team convention:** the source project used a SonarCloud
+  quality gate; `sonar-project.properties` mirrors these exclusions for when CI exists.
 
 ### What to test in a new BC
 

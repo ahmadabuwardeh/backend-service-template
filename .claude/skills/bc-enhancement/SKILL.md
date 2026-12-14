@@ -412,8 +412,8 @@ Make changes in this order to avoid broken intermediate states:
 6. **Presentation controllers** — update to call updated service methods; remove calls to deleted methods
 7. **DTOs** — add/remove/rename fields to match updated contracts
 
-Run the BC's specs after each layer. Finish with the full suite and
-`npm run check:bdd -- <bc-name> --strict`.
+Run the BC's specs after each layer. Finish with `npm run test:cov` (the full suite,
+held to the coverage bar) and `npm run check:bdd -- <bc-name> --strict`.
 
 #### No orphan code rule
 

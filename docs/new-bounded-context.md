@@ -95,8 +95,8 @@ updates it (`CLAUDE.md` § Frontend contracts are part of the plan).
 
 ## 4. Close the loop
 
-- Run the whole suite: `npm run build`, `npm test`, `npm run test:e2e`, lint.
-  Coverage on the new BC ≥80%.
+- Run the whole suite: `npm run build`, `npm run test:cov`, `npm run test:e2e`, lint.
+  `test:cov` fails if the new BC covers less than 80% of its statements or lines.
 - Run `node scripts/check-bdd-coverage.mjs <bc-name> --strict` — every scenario's ID
   must start the title of at least one test, no test may carry an ID that no scenario
   has, and the sign-off must still match the scenarios. The pre-push hook runs this

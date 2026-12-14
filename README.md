@@ -12,8 +12,9 @@ methodology, not just a folder layout. Cloning this gives you:
   bugfix mode), and audits a BC (with persisted findings). These are the point of
   the template.
 - **Mechanical guardrails** — git hooks split by cost: pre-commit typechecks in
-  seconds; pre-push runs the full proof (lint, unit, e2e, `check-bdd-coverage.mjs`
-  scenario↔test traceability, `check-skill-sync.sh` code-and-docs-move-together).
+  seconds; pre-push runs the full proof (lint, unit tests held to an 80% per-BC
+  coverage bar, e2e, `check-bdd-coverage.mjs` scenario↔test traceability,
+  `check-skill-sync.sh` code-and-docs-move-together).
   All host-agnostic — wire the same steps into whichever CI the team adopts later.
 - **Claude Code slash commands** — `/bc-decompose`, `/bc-bootstrap`,
   `/bc-refinement`, `/bc-enhancement`, `/bc-review`, `/diff-cleanup`, one file each
@@ -71,11 +72,11 @@ methodology, not just a folder layout. Cloning this gives you:
   programmatic Umzug); the rules migrations must obey are in
   `docs/release-process.md` (Rule 5) and `docs/new-bounded-context.md`.
 - **No CI pipeline** — deliberately host-agnostic for now. The gates run locally via
-  git hooks (pre-commit: typecheck; pre-push: lint, unit, e2e, BDD coverage, skill
-  sync). When the team picks a CI service, port the same steps: install, build,
-  lint, `npm test`, `npm run test:e2e`, `npm run check:bdd -- --strict`,
-  `npm run check:skill-sync`. `sonar-project.properties` is ready to wire into your
-  Sonar instance.
+  git hooks (pre-commit: typecheck; pre-push: lint, unit tests and the coverage bar,
+  e2e, BDD coverage, skill sync). When the team picks a CI service, port the same
+  steps: install, build, lint, `npm run test:cov`, `npm run test:e2e`,
+  `npm run check:bdd -- --strict`, `npm run check:skill-sync`.
+  `sonar-project.properties` is ready to wire into your Sonar instance.
 - **No multi-tenancy** — it is an architectural choice, not methodology. If you need
   it, `docs/patterns/multi-tenancy.md` documents the schema-per-tenant pattern this
   template's source used, sharp edges included.

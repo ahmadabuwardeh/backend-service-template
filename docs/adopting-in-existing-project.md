@@ -131,6 +131,14 @@ whichever suite, with that ID — and from then on that area is enforced. Areas 
 later with `/bc-bootstrap` never carry the marker. The gate arrives as a ratchet,
 not a wall.
 
+**The coverage bar, area by area.** `npm run test:cov` holds every `src/<area>/` that
+has a skill folder to 80% of its statements and lines (copy the `coverageThreshold`
+block of this template's `jest.config.ts` into your Jest config). Legacy code rarely
+starts there, so list each documented legacy area in `COVERAGE_EXEMPT` and delete the
+name once its tests reach the bar. Areas mapped outside `src/<area>/` are not gated
+until you add a `coverageThreshold` entry for their directory — add it when their
+tests are ready.
+
 The rest of the gates need no adaptation: the pre-commit type check, the git-safety
 rules, `/diff-cleanup`, `[OPEN]` markers and `npm run list:open` (point it at your
 docs), and the session start protocol all work identically in any repo.
@@ -165,7 +173,8 @@ Nobody ever scheduled "the great migration".
   new modules. Moving working legacy code into it is risk with no behaviour payoff.
 - **Don't document all areas before starting.** Memory is written area by area, paid
   for by the first task that needs it.
-- **Don't turn on `--strict` BDD coverage on day one.** A gate that fails for
+- **Don't turn on `--strict` BDD coverage, or the coverage bar for legacy areas, on
+  day one.** A gate that fails for
   historical reasons gets `--no-verify`'d into irrelevance within a week.
 - **Don't skip Phase 0 and let areas emerge implicitly.** Ten minutes deciding that
   a change belongs to "orders" is the difference between skill files that
@@ -182,5 +191,6 @@ Nobody ever scheduled "the great migration".
 | Session protocol, git safety, `/diff-cleanup`, `[OPEN]` / decision logs | ✔ as-is |
 | `check:skill-sync` | ✔ with `.claude/skill-map.conf` |
 | `check:bdd` | ✔ with the map file; a `lenient` marker per area, deleted as its tests catch up |
+| Coverage bar (`npm run test:cov`) | ✔ legacy `src/<area>/` folders start in `COVERAGE_EXEMPT`; mapped areas get a threshold entry once their tests catch up |
 | Four-layer slice & dependency rule | new code only — legacy adopts via ports, or never |
 | The template repo itself | not used — you copy its process, not its skeleton |

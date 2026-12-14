@@ -202,7 +202,8 @@ assembled pipeline, so it comes last.
 7. E2E smoke spec in `test/` — each endpoint hit once through the real
    `ValidationPipe` (copy the shape of `test/example-context.e2e-spec.ts`).
 
-After all layers: `npm run build`, `npm test`, `npm run test:e2e`, lint, and
+After all layers: `npm run build`, `npm run test:cov` (it fails below the coverage
+bar), `npm run test:e2e`, lint, and
 `node scripts/check-bdd-coverage.mjs <bc-name> --strict` — every scenario's ID must
 start the title of at least one test.
 
@@ -232,7 +233,8 @@ Self-check, and report each item explicitly:
    `npm run list:open -- <bc-name>` shows them all.
 4. No cross-BC contamination (nothing here exists solely to serve another BC) and no
    YAGNI ports (nothing here waits for a BC that doesn't exist).
-5. `CLAUDE.md` table updated; module imported; migration present; suite green.
+5. `CLAUDE.md` table updated; module imported; migration present; suite green, with
+   the BC over the coverage bar (`npm run test:cov`).
 5a. The **diff-cleanup pass** has run over the new code
    (`.claude/skills/diff-cleanup/SKILL.md`) — a reference-quality BC ships without
    scaffolding noise. And no git action without the developer's explicit approval:

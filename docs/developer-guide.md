@@ -128,9 +128,10 @@ If it breaks any of these, point it at `CLAUDE.md` § Change Hygiene & Git Safet
 Git hooks run the checks for you:
 
 - **On commit** (seconds): a quick type check.
-- **On push** (the full proof): lint, all tests, *"every scenario has a test with its
-  ID, and the scenarios are still the ones you signed off"* (`check:bdd`), and *"docs
-  changed together with the code"* (`check:skill-sync`).
+- **On push** (the full proof): lint, all tests, *"they cover at least 80% of each
+  area's code"* (`test:cov`), *"every scenario has a test with its ID, and the
+  scenarios are still the ones you signed off"* (`check:bdd`), and *"docs changed
+  together with the code"* (`check:skill-sync`).
 
 When a check fails, the fix is almost always to just do the thing — add the missing
 test, update the doc. A sign-off failure means the scenarios changed after you

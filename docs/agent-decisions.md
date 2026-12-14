@@ -169,3 +169,39 @@ fallback?
   `billing-reports.e2e-spec.ts` is billing-reports', not billing's.
 
 > Promoted to CLAUDE.md and .claude/templates/bounded-context/bdd-scenarios.md on 2026-12-14
+
+## The coverage bar is checked per BC on every push (2026-12-14)
+
+**Asked:** Parked from the second whole-approach review: `CLAUDE.md` set a ≥80%
+coverage bar for every BC, which the source project enforced with a SonarCloud quality
+gate, but nothing in this template checked it, and CI belongs to DevOps for now. How
+is the bar enforced locally?
+
+**Findings:**
+
+- `jest.config.ts` collected coverage but set no threshold, and the pre-push hook ran
+  `npm test`, without coverage.
+- Jest and `sonar-project.properties` counted different files: Jest included ports,
+  ORM models and enums, which `CLAUDE.md` says need no tests.
+- A Jest `coverageThreshold` keyed by a directory adds up that directory's files, so
+  one key per BC measures each BC on its own; a glob key would hold every file to the
+  bar instead.
+- Under Node's own TypeScript support, Jest loads `jest.config.ts` as an ES module,
+  where `__dirname` does not exist.
+- At the time, example-context covered 97.1% of its statements and 96.9% of its
+  lines; `src/shared`, which is not a BC, covered 75.8% and 74.1%, with
+  `cors.config.ts` untested.
+
+**Decision/Action:**
+
+- `jest.config.ts` gives every `src/<bc>/` with a skill folder its own threshold of
+  80% of statements and lines (`COVERAGE_MIN`), and the pre-push hook runs
+  `npm run test:cov`, which fails below it.
+- Jest no longer counts ports, models and enums, matching
+  `sonar.coverage.exclusions`; each file points at the other to keep them in step.
+- `COVERAGE_EXEMPT` holds the BCs not yet held to the bar: areas documented while
+  adopting the methodology, whose tests are catching up. A BC built with
+  `/bc-bootstrap` never appears there.
+- Shared code is not a BC and has no threshold.
+
+> Promoted to CLAUDE.md on 2026-12-14
