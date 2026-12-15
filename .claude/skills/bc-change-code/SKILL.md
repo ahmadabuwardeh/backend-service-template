@@ -525,7 +525,7 @@ Safety).
 End every `bc-change-code` session with:
 
 ```
-## Enhancement Complete — [bc-name] BC
+## Change Complete — [bc-name] BC
 
 ### Change implemented
 [One sentence describing what changed]
