@@ -152,7 +152,8 @@ the script will not run without an interactive terminal.
 
 **Do not write any source code before the sign-off is current**
 (`npm run check:bdd -- <bc-name>` reports it). If scenarios change later in the
-session, re-present the diff and ask the developer to sign again.
+session, re-present the diff (`npm run diff:scenarios -- <bc-name>`) and ask the
+developer to sign again.
 
 ---
 
@@ -199,7 +200,10 @@ assembled pipeline, so it comes last.
 5. `<bc-name>.module.ts` — all wiring; kill-switch `useFactory` for external
    adapters (write-side: stub when off; read-side: refuse in deployed environments
    rather than serve fixtures). Import in `src/app.module.ts`.
-6. Migration for the new tables, per the project's chosen migration runner.
+6. Migration for the new tables, per the project's chosen migration runner. The
+   template ships none, so no test touches the database: until the project adopts a
+   runner, the close report lists every rule only the database enforces (a unique
+   index, a conditional update) as untested (`docs/testing.md`).
 7. E2E smoke spec in `test/` — each endpoint hit once through the real
    `ValidationPipe` (copy the shape of `test/example-context.e2e-spec.ts`).
 
@@ -214,8 +218,10 @@ start the title of at least one test.
 
 Create `docs/frontend/<bc-name>-api.integration.ts` per `docs/frontend-contracts.md`
 (header, who-can-access, behavioural notes, enums/DTOs, thin client). Link it from
-the BC's `SKILL.md` and the `CLAUDE.md` skill table. If the developer answered "not
-FE-facing" in Phase 1, state so and skip.
+the BC's `SKILL.md` and the `CLAUDE.md` skill table. Then re-read its behavioural
+notes against `SKILL.md`'s rules, sentence by sentence: the compiler checks the
+contract's types, never its prose. If the developer answered "not FE-facing" in
+Phase 1, state so and skip.
 
 ---
 
@@ -227,15 +233,16 @@ Self-check, and report each item explicitly:
    starts the title of at least one test, each layer's specs were
    seen failing before its code was written (Phase 4), and the scenarios' sign-off is
    current — `npm run check:bdd -- <bc-name> --strict` passes.
-2. Every port has a real adapter AND a stub; nothing imports an adapter outside the
-   module file.
+2. Every port to an external system has a real adapter AND a stub (a repository port
+   needs no stub); nothing imports an adapter outside the module file.
 3. Every external integration has its `*-acl.md`; every `[OPEN]` question has an
    owner and lives in a living file, not only in `bc-brief.md` —
    `npm run list:open -- <bc-name>` shows them all.
 4. No cross-BC contamination (nothing here exists solely to serve another BC) and no
    YAGNI ports (nothing here waits for a BC that doesn't exist).
-5. `CLAUDE.md` table updated; module imported; migration present; suite green, with
-   the BC over the coverage bar (`npm run test:cov`).
+5. `CLAUDE.md` table updated; module imported; migration present (with no migration
+   runner yet, the database-enforced rules listed as untested — Phase 4 step 6); suite
+   green, with the BC over the coverage bar (`npm run test:cov`).
 5a. The **diff-cleanup pass** has run over the new code
    (`.claude/skills/diff-cleanup/SKILL.md`) — a reference-quality BC ships without
    scaffolding noise. And no git action without the developer's explicit approval:

@@ -68,9 +68,10 @@ methodology, not just a folder layout. Cloning this gives you:
 
 - **No auth BC** — the reference controller reads an `x-user-id` header as a visible
   placeholder. Replace it when your auth mechanism exists.
-- **No migration runner** — pick one per project (the source of this template used
-  programmatic Umzug); the rules migrations must obey are in
-  `docs/release-process.md` (Rule 5) and `docs/new-bounded-context.md`.
+- **No migration runner, so no database tests** — pick a runner per project (the
+  source of this template used programmatic Umzug); the rules migrations must obey are
+  in `docs/release-process.md` (Rule 5) and `docs/new-bounded-context.md`. Until then,
+  a rule only the database enforces is untested (`docs/testing.md`).
 - **No CI pipeline** — deliberately host-agnostic for now. The gates run locally via
   git hooks (pre-commit: typecheck; pre-push: lint, unit tests and the coverage bar,
   e2e, BDD coverage, skill sync). When the team picks a CI service, port the same
@@ -119,6 +120,7 @@ scripts/
   check-skill-sync.sh            teeth for "code and skill docs move together"
   check-bdd-coverage.mjs         scenario ↔ test traceability + sign-off check (npm run check:bdd)
   sign-scenarios.mjs             the developer's scenario approval (npm run sign:scenarios)
+  diff-scenarios.mjs             what the next sign-off would approve, unsigned (npm run diff:scenarios)
   list-open-items.mjs            the open-decisions queue (npm run list:open)
   format-changed.sh              diff-scoped formatting (npm run format:changed)
 src/

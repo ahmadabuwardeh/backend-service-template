@@ -2,12 +2,14 @@
 /**
  * check-bdd-coverage.mjs — scenario ↔ test traceability, and the scenario sign-off.
  *
- * For every area that has `.claude/skills/<area>/bdd-scenarios.md` AND code — under
- * `src/<area>/`, or at the path prefixes `.claude/skill-map.conf` maps to it — checks
- * the two things below. The area's tests are the `*.spec.ts` files under those
- * paths (plus any `<area>.tests = <prefix>` map line, for a codebase that keeps tests
- * apart from code) and the e2e specs named after it (`test/<area>.e2e-spec.ts`,
- * `test/<area>-*.e2e-spec.ts` unless a longer area name fits, `test/<area>/`).
+ * For every area that has `.claude/skills/<area>/bdd-scenarios.md`, checks the two
+ * things below. Until the area has code — under `src/<area>/`, or at the path prefixes
+ * `.claude/skill-map.conf` maps to it — that is the scenarios alone: their IDs and the
+ * sign-off, which /bc-bootstrap confirms before any code is written. The area's tests
+ * are the `*.spec.ts` files under those paths (plus any `<area>.tests = <prefix>` map
+ * line, for a codebase that keeps tests apart from code) and the e2e specs named after
+ * it (`test/<area>.e2e-spec.ts`, `test/<area>-*.e2e-spec.ts` unless a longer area name
+ * fits, `test/<area>/`).
  *
  *   1. Coverage, by scenario ID (scripts/lib/scenarios.mjs). Each scenario's title
  *      starts with its ID — `Scenario: [ANN-03] A window that ends before it starts is
@@ -189,20 +191,9 @@ for (const area of areas) {
     ...(existsSync(join('src', area)) ? [`src/${area}/`] : []),
     ...(skillMap.get(area) ?? []),
   ];
-  if (prefixes.length === 0) {
-    console.log(`\n${area}: scenarios only, no code yet — not checked`);
-    continue;
-  }
 
   const text = scenarioTexts.get(area);
   const lenient = LENIENT_MARKER.test(text);
-  const testFiles = [
-    ...unitSpecs.filter((file) => prefixes.some((prefix) => file.startsWith(prefix))),
-    ...e2eSpecs.filter(
-      (file) => e2eAreaOf(file) === area || prefixes.some((prefix) => file.startsWith(prefix)),
-    ),
-  ];
-  const tests = testsIn(testFiles);
   const scenarios = scenariosOf(text);
   const problems = [];
 
@@ -235,33 +226,49 @@ for (const area of areas) {
     }
   }
 
-  const carriers = new Map();
-  for (const test of tests) {
-    for (const id of test.ids) {
-      if (!carriers.has(id)) carriers.set(id, []);
-      carriers.get(id).push(test);
-    }
-  }
+  let coverageNote = `${scenarios.length} scenarios, no code yet — coverage is not checked`;
+  if (prefixes.length > 0) {
+    const testFiles = [
+      ...unitSpecs.filter((file) => prefixes.some((prefix) => file.startsWith(prefix))),
+      ...e2eSpecs.filter(
+        (file) => e2eAreaOf(file) === area || prefixes.some((prefix) => file.startsWith(prefix)),
+      ),
+    ];
+    const tests = testsIn(testFiles);
 
-  let covered = 0;
-  for (const [id, scenario] of byId) {
-    if (carriers.has(id)) {
-      covered++;
-    } else {
-      problems.push(
-        `UNCOVERED [${id}] (line ${scenario.line}): "${scenario.title}" — no test title in ` +
-          `this area starts with [${id}]`,
-      );
+    const carriers = new Map();
+    for (const test of tests) {
+      for (const id of test.ids) {
+        if (!carriers.has(id)) carriers.set(id, []);
+        carriers.get(id).push(test);
+      }
     }
-  }
-  for (const [id, tagged] of carriers) {
-    if (byId.has(id)) continue;
-    for (const test of tagged) {
-      problems.push(
-        `UNKNOWN ID [${id}] in ${test.file}: "${test.title}" — no scenario has this ID ` +
-          '(a removed scenario’s leftover, or a typo)',
-      );
+
+    let covered = 0;
+    for (const [id, scenario] of byId) {
+      if (carriers.has(id)) {
+        covered++;
+      } else {
+        problems.push(
+          `UNCOVERED [${id}] (line ${scenario.line}): "${scenario.title}" — no test title in ` +
+            `this area starts with [${id}]`,
+        );
+      }
     }
+    for (const [id, tagged] of carriers) {
+      if (byId.has(id)) continue;
+      for (const test of tagged) {
+        problems.push(
+          `UNKNOWN ID [${id}] in ${test.file}: "${test.title}" — no scenario has this ID ` +
+            '(a removed scenario’s leftover, or a typo)',
+        );
+      }
+    }
+
+    const taggedTests = tests.filter((test) => test.ids.length > 0).length;
+    coverageNote =
+      `${covered}/${scenarios.length} scenarios covered ` +
+      `(${taggedTests} of ${tests.length} tests carry an ID)`;
   }
 
   linesOf(text).forEach((line, index) => {
@@ -288,17 +295,16 @@ for (const area of areas) {
     signOffNote = 'sign-off out of date';
     problems.push(
       `SIGN-OFF out of date: the scenarios changed after ${signOff.name}'s approval ` +
-        `on ${signOff.date}. Show the developer the diff; they approve by running ${signCommand}`,
+        `on ${signOff.date}. Show the developer the diff (npm run diff:scenarios -- ${area}); ` +
+        `they approve by running ${signCommand}`,
     );
   } else {
     signOffNote = `signed off ${signOff.date} by ${signOff.name}`;
   }
 
-  const taggedTests = tests.filter((test) => test.ids.length > 0).length;
   console.log(
     `\n${area}${lenient ? ' (lenient — reported, not enforced)' : ''}: ` +
-      `${covered}/${scenarios.length} scenarios covered ` +
-      `(${taggedTests} of ${tests.length} tests carry an ID) · ${signOffNote}`,
+      `${coverageNote} · ${signOffNote}`,
   );
   for (const problem of problems) console.log(`  ${problem}`);
   if (problems.some((p) => /^(MISSING|UNCOVERED|UNKNOWN|RETIRED)/.test(p))) {

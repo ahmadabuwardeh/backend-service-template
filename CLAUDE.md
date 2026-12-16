@@ -176,10 +176,12 @@ presentation/    request/response DTOs, mappers, controllers (HTTP only)
 - **Wiring happens in the module file** — the only place a port token meets its adapter.
 
 Cross-BC dependencies are module imports plus an exported port token — never a deep
-import into another BC's folders. Every outbound dependency goes through a port with a
-real adapter **and a stub adapter**, so the BC runs (and its consumers develop) with
-nothing external provisioned. `src/example-context/` is the worked reference for all of
-this: copy its shape, never its domain.
+import into another BC's folders. Every outbound dependency goes through a port, and a
+port to an external system has a real adapter **and a stub adapter**, so the BC runs
+(and its consumers develop) with nothing external provisioned. A repository port needs
+no stub: the database is the service's own, and tests mock the port.
+`src/example-context/` is the worked reference for all of this: copy its shape, never
+its domain.
 
 ---
 
@@ -191,7 +193,7 @@ from code. **Always read the relevant skill before touching code in that area.**
 
 | Area | Skill file |
 | --- | --- |
-| Example Context (reference BC — announcements lifecycle, notification gateway ACL) | `.claude/skills/example-context/SKILL.md` |
+| Example Context (reference BC — announcements lifecycle, notification gateway ACL; FE contract `docs/frontend/example-context-api.integration.ts`) | `.claude/skills/example-context/SKILL.md` |
 | <Your first BC> | `.claude/skills/<bc-name>/SKILL.md` |
 
 - **Companion files** (`domain-model.md`, `bdd-scenarios.md`, `*-acl.md`,
@@ -239,8 +241,9 @@ documents its mechanics.
   `npm run sign:scenarios -- <bc>` in their own terminal: it shows what changed since
   the last sign-off, asks them to confirm, and writes the `> Signed off:` line. An
   agent never runs it or writes that line, and a hook
-  (`.claude/hooks/guard-sign-off.mjs`) refuses the command if one tries. The
-  fingerprint covers behaviour, not comments or IDs: editing a scenario fails the
+  (`.claude/hooks/guard-sign-off.mjs`) refuses the command if one tries; the agent
+  shows the same changes with `npm run diff:scenarios -- <bc>`, which never signs.
+  The fingerprint covers behaviour, not comments or IDs: editing a scenario fails the
   check until the developer signs again.
 
 ---
@@ -329,6 +332,10 @@ adopted per product and added here when they are; reusable write-ups live in
   quality gate; `sonar-project.properties` mirrors these exclusions for when CI exists.
 - **A new BC** has specs for every layer, plus an e2e smoke test through the real
   pipeline, before its PR merges: `docs/testing.md` is the checklist.
+- **No database tests ship with the template**, which has no migration runner: a rule
+  only the database enforces (a unique index, a conditional update) stays untested
+  until the project adopts one and tests the rule against a real database
+  (`docs/testing.md`).
 
 ---
 

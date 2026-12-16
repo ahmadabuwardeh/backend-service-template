@@ -14,6 +14,7 @@ import { ValidationPipe, VersioningType } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import type { App } from 'supertest/types';
 
 import { AnnouncementService } from 'src/example-context/application/services/announcement.service';
 import { AnnouncementStatus } from 'src/example-context/domain/enums/announcement-status.enum';
@@ -46,7 +47,7 @@ const record = (overrides: Partial<AnnouncementRecord> = {}): AnnouncementRecord
 });
 
 describe('Announcements API (e2e smoke)', () => {
-  let app: INestApplication;
+  let app: INestApplication<App>;
   let repository: jest.Mocked<AnnouncementRepositoryPort>;
   let gateway: jest.Mocked<NotificationGatewayPort>;
 

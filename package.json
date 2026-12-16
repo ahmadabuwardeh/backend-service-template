@@ -21,6 +21,7 @@
     "check:bdd": "node scripts/check-bdd-coverage.mjs",
     "check:skill-sync": "bash scripts/check-skill-sync.sh",
     "sign:scenarios": "node scripts/sign-scenarios.mjs",
+    "diff:scenarios": "node scripts/diff-scenarios.mjs",
     "list:open": "node scripts/list-open-items.mjs",
     "prepare": "husky"
   },

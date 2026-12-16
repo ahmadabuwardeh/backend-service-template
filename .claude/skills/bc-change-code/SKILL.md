@@ -318,9 +318,11 @@ Skill files: already up to date — this change implements the design already do
 Send ONE message, in this order, then wait:
 
 1. **The scope warning** from Phase 2b, if there is one.
-2. **The scenario diff** — `git diff` of `bdd-scenarios.md`, plus any changed rule in
-   `SKILL.md`. This is what the developer is approving; the rest of the message
-   serves it. If this task did not change the scenarios (a pure drift fix, or the
+2. **The scenario diff** — the output of `npm run diff:scenarios -- <bc-name>`, plus
+   any changed rule in `SKILL.md`. It shows the changes since the last sign-off
+   exactly as the sign-off will; `git diff` compares with the last commit instead,
+   and shows nothing for a file never committed. This is what the developer is
+   approving; the rest of the message serves it. If this task did not change the scenarios (a pure drift fix, or the
    skill was updated separately), say so and run `npm run check:bdd -- <bc-name>`:
    when it reports the sign-off current, it still holds; when it reports it out of
    date, the scenarios were edited after their last approval — treat them as changed
@@ -470,13 +472,23 @@ grep -rniE "previously|no longer|used to|the old |was removed|there is no|has no
 The check that actually matters: **re-read every line you added or changed** in the skill files
 (and any code comments you wrote) against the litmus test from Phase 3 — could someone who never
 saw the old design understand this sentence on its own? Do this as an explicit pass over the diff
-(`git diff` the skill files), not from memory of what you think you wrote. Every hit — from the
+(`git diff` the skill files, and read in full any not committed yet), not from memory of
+what you think you wrote. Every hit — from the
 grep or from the re-read — must be either fixed (rewritten as a positive, current-state statement)
 or justified as a permanent architectural invariant (not a transitional migration note). Do not
 report the sweep CLEAR on the strength of the grep alone. This check does not apply to
 `*.spec.ts` files.
 
-### 6d. Test file audit
+### 6d. Frontend contract re-read (FE-facing BCs only)
+
+Re-read the header and behavioural notes of `docs/frontend/<bc-name>-api.integration.ts`
+against `SKILL.md`'s rules, sentence by sentence. The compiler checks the contract's
+types, never its prose: a sentence that contradicts a rule passes every gate and
+reaches the frontend team as fact. Fix a sentence this change made wrong now; one that
+was already wrong is drift — report it, and the developer decides whether it is fixed
+inline or logged as a separate task.
+
+### 6e. Test file audit
 
 Read every `*.spec.ts` file in the BC. Confirm:
 - No test still mocks a method that no longer exists on the service
@@ -485,7 +497,7 @@ Read every `*.spec.ts` file in the BC. Confirm:
 - Every item on Phase 2b's REMOVED list has its old-behaviour-gone test, and it passes
 - Every test written in Phase 5a has its recorded failing run
 
-### 6e. Sweep report
+### 6f. Sweep report
 
 Output a sweep report:
 
@@ -497,6 +509,8 @@ Grep commands run:
   grep -rn "..." → 0 results ✓
 
 Import audit: ✓ / ✗ [list any remaining imports to fix]
+
+FE contract re-read: ✓ / not FE-facing [sentences fixed; drift reported]
 
 Test audit:
   Files reviewed: [list]

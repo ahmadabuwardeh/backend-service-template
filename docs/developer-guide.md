@@ -178,7 +178,7 @@ to reviewers — use it only when it's true.
 | A feature area's docs | `.claude/skills/<name>/` |
 | The worked example | `.claude/skills/example-context/` + `src/example-context/` |
 | Blank docs-folder template + intake form | `.claude/templates/bounded-context/` |
-| Helper scripts | `scripts/` (`check:bdd` · `check:skill-sync` · `sign:scenarios` · `list:open` · `format:changed`) |
+| Helper scripts | `scripts/` (`check:bdd` · `check:skill-sync` · `sign:scenarios` · `diff:scenarios` · `list:open` · `format:changed`) |
 | Claude Code's rules for this repo (git approvals, the change check) | `.claude/settings.json` + `.claude/hooks/` |
 | Draft intake forms awaiting build | `docs/briefs/` (created by `/bc-decompose`) |
 

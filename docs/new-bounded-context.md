@@ -81,7 +81,9 @@ watch them fail, then implement until they pass (the per-layer table in
 6. **Migration** — this template does not ship a migration runner (**deliberately** —
    pick your own; the source project used programmatic Umzug). Whatever you choose:
    every migration must be backward compatible with the previous code version and have
-   a working `down()`.
+   a working `down()`. Until you have one, no test touches the database: list each rule
+   that only the database enforces (a unique index, a conditional update) as untested
+   in your close report (`docs/testing.md`).
 7. **E2E smoke** — add `test/<bc-name>.e2e-spec.ts` (copy the shape of
    `test/example-context.e2e-spec.ts`): each endpoint once through the real
    `ValidationPipe`/versioning/param pipes, ports mocked, no database.
@@ -117,8 +119,9 @@ updates it (`CLAUDE.md` § Frontend contracts are part of the plan).
 
 - **Code first, docs later.** "Later" reliably means never; the next agent session
   then treats stale docs as truth (Phase 0 of `bc-change-code` does exactly that).
-- **Skipping the stub adapter.** The first consumer of your port is your own test
-  suite and the frontend team — both need the BC to run with nothing provisioned.
+- **Skipping an external port's stub adapter.** The first consumers of that port are
+  your own test suite and the frontend team — both need the BC to run with nothing
+  external provisioned.
 - **A port for a BC that doesn't exist yet.** YAGNI contamination — see the standing
   rule in `bc-refine-spec`.
 - **String-wrapper VO classes.** If it has no invariant and no behaviour, it is a

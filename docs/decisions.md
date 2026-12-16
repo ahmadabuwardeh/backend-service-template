@@ -268,3 +268,56 @@ the two process skills that are easy to mix up, and settle on one project name.
   GitHub repo to match, and the git remote follows.
 
 > Promoted to CLAUDE.md on 2026-12-14
+
+## The end-to-end flow test's gaps are closed (2026-12-16)
+
+**Asked:** The whole process ran end to end on a throwaway `reminder` BC — a sample
+BRD through `/bc-decompose`, `/bc-bootstrap`, `/bc-change-code`, `/bc-review` and
+`/diff-cleanup` — and the BC was removed afterwards. Which of the gaps it exposed
+should change the template, and how?
+
+**Findings:**
+
+- `check:bdd` skipped an area with scenarios but no code, so `/bc-bootstrap` could
+  not confirm the sign-off that its Phase 2a requires before any code is written.
+- `/bc-change-code` showed the scenario diff with `git diff`, which compares with the
+  last commit rather than the approved version, and shows nothing for a file never
+  committed.
+- A wrong sentence in the BC's frontend contract, about clock skew between client and
+  server, passed every gate: the compiler checks the contract's types, not its prose.
+- `/bc-review` Phase 1 cannot be code-blind in the session that built the BC, and
+  "after the final report is approved" named no approval step.
+- `CLAUDE.md` and `/bc-bootstrap`'s checklist asked for a stub adapter on every port,
+  but example-context's repository port has none, and bc-bootstrap Phase 4 asks for
+  stubs on external ports only.
+- The template has no migration runner and no database tests: the BC's unique index
+  was created and tested nowhere, while `CLAUDE.md` promised integration tests for
+  critical flows and bc-bootstrap's checklist asked for a migration.
+
+**Decision/Action:**
+
+- `check:bdd` checks an area's scenario IDs and sign-off as soon as it has scenarios,
+  and its coverage once it has code. Strict mode enforces both, so unsigned scenarios
+  now fail a push before any code exists; an adopting codebase can still mark an area
+  lenient.
+- `npm run diff:scenarios -- <bc>` prints what the sign-off will show, without
+  signing. The diff code moved unchanged from `sign-scenarios.mjs` to
+  `scripts/lib/approved-scenarios.mjs`, which both scripts use. `/bc-bootstrap`,
+  `/bc-refine-spec` and `/bc-change-code` show scenario changes with it.
+- No script checks contract prose. Instead `/bc-bootstrap` (Phase 5),
+  `/bc-change-code` (Phase 6d) and `/bc-review` (Lens 4) re-read the contract's
+  behavioural notes against `SKILL.md`, sentence by sentence.
+- `/bc-review` runs Phase 1 in a fresh session, or in a subagent given only the
+  documentation, when the session has seen the code. It persists its report once the
+  developer approves it: as it stands, corrected, or with risks accepted.
+- Only a port to an external system needs a stub adapter; a repository port needs
+  none, since the database is the service's own and tests mock the port.
+- The template says plainly that it ships no database tests (`CLAUDE.md`,
+  `docs/testing.md`, `/bc-bootstrap`): until a project adopts a migration runner, a
+  BC's close report lists each rule only the database enforces as untested; then each
+  gets a test against a real database.
+- Two plain fixes rode along: example-context's skill-table row links its frontend
+  contract, and the reference e2e spec types its HTTP server, which clears the 12
+  lint warnings that every BC copying its shape inherited.
+
+> Promoted to CLAUDE.md, docs/testing.md and the process skills on 2026-12-16

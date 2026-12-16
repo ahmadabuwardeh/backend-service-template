@@ -38,7 +38,9 @@ If the BC or mode is unclear, ask one focused question using the question tool.
 ## Non-Negotiable Rules
 
 1. Review one BC per invocation.
-2. Keep Phase 1 code-blind: do not inspect `src/**`, migrations, or tests.
+2. Keep Phase 1 code-blind: do not inspect `src/**`, migrations, or tests. A session
+   that has already read or written the BC's code cannot be code-blind: run Phase 1 in
+   a fresh session, or give it to a subagent that receives only the documentation.
 3. Do not silently redesign adjacent BCs. Record cross-BC concerns as deferred items.
 4. Every material claim must cite an exact file and line range.
 5. Distinguish documented intent, executable behavior, and test coverage.
@@ -50,7 +52,7 @@ If the BC or mode is unclear, ask one focused question using the question tool.
    contents in the report.
 10. Do not edit skill or source files during either review phase. The single write
     this skill ever performs is persisting its own report to
-    `.claude/skills/<bc-name>/reviews/` after the review completes.
+    `.claude/skills/<bc-name>/reviews/` once the developer approves it.
 
 ## Phase 0 — Scope and Context
 
@@ -61,6 +63,8 @@ Read:
 1. Every file under `.claude/skills/<bc-name>/`
 2. Project-wide conventions (`CLAUDE.md`, `AGENTS.md`, or equivalent)
 3. Skill files for every adjacent BC named by the target BC
+4. The BC's frontend contract, `docs/frontend/<bc-name>-api.integration.ts`, if it has
+   one
 
 Reading adjacent BC documentation is required to identify ownership boundaries. Do not inspect
 adjacent implementation code during this phase.
@@ -151,6 +155,8 @@ Flag language that permits multiple materially different implementations:
 Compare:
 
 - `SKILL.md` against domain model, BDD scenarios, and ACL files
+- The frontend contract's behavioural notes against `SKILL.md`'s rules, sentence by
+  sentence — the compiler checks the contract's types, never its prose
 - List versus detail semantics
 - Request versus response identifiers
 - Aggregate invariants versus fallback behavior
@@ -356,11 +362,14 @@ Finish with:
 ## Persisting the Report (findings must outlive the session)
 
 A report that exists only in the conversation dies with it, and the next session
-pays for the audit twice. After the final report is approved:
+pays for the audit twice. Present the final report, then stop for the developer's
+approval: they approve it as it stands, correct it (apply the corrections first), or
+name the findings whose risk they accept. Once they approve:
 
 1. Write it to `.claude/skills/<bc-name>/reviews/<YYYY-MM-DD>-<mode>.md`, verbatim,
    with a machine-readable status line per finding, exactly in this form:
-   `Status: Open` | `Status: Accepted risk` | `Status: Fixed in <ref>`.
+   `Status: Open` | `Status: Accepted risk` | `Status: Fixed in <ref>`. A finding
+   starts `Open` unless the developer accepted its risk.
    (`npm run list:open` counts `Status: Open` lines in reviews folders as part of
    the project-wide open-items queue — the exact spelling is what makes that work.)
 2. This reviews folder is the ONE exception to "do not modify files" — it stores
@@ -392,4 +401,4 @@ Before returning the final report, verify:
 - [ ] Undocumented safeguards were reported
 - [ ] Cross-BC concerns were deferred, not redesigned
 - [ ] No skill or source files were modified
-- [ ] The report was persisted to `.claude/skills/<bc-name>/reviews/` with a status per finding
+- [ ] The report ends by asking the developer to approve it for persisting to `.claude/skills/<bc-name>/reviews/`

@@ -30,6 +30,18 @@ its PR merges. `/bc-bootstrap` builds them layer by layer, test-first, and
 None of them counts toward the coverage bar either (`collectCoverageFrom` in
 `jest.config.ts`).
 
+## What the template does not test: the database
+
+No spec here touches a database: repository specs mock the ORM model, and the e2e
+smoke mocks the ports. The template ships no migration runner
+(`docs/new-bounded-context.md` § 2, step 6), so nothing builds a schema to test
+against. A rule that only the database enforces — a unique index, a conditional
+update, a foreign key — is tested nowhere, however green the suite.
+
+Until the project adopts a runner, a BC's close report lists each such rule as
+untested. Once it has one, each gets a test against a real database built by the
+migrations, on the same engine as production.
+
 ## A test, in shape
 
 ```typescript

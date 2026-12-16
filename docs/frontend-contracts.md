@@ -64,7 +64,10 @@ own retry/caching/error-surface policy in one place.
 the task that changes the API: its plan lists the update, and **an API change is not
 complete until its contract file matches.** `check:skill-sync` fails a push that
 changes an FE-facing BC's `presentation/` without its contract, and the PR template
-repeats the rule as a checklist item.
+repeats the rule as a checklist item. The compiler keeps the contract's types honest,
+but not its prose, so the process skills re-read its behavioural notes against the
+BC's rules: `/bc-bootstrap` when the contract is born, `/bc-change-code` after every
+change, `/bc-review` in its contradictions lens.
 
 Without that rule this pattern degrades into a folder of stale files that are worse
 than nothing — an FE developer trusting a stale contract ships a bug with total

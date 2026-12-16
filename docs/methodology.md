@@ -90,8 +90,9 @@ outside world. Any service decomposes the same way:
 Structural consequences, visible in `src/example-context/`:
 
 - Ports and ACL adapters at every boundary — external shapes never enter the domain.
-- Every outbound port ships a **stub adapter**, so two squads can build against each
-  other's contracts and never block, and the service runs with nothing provisioned.
+- Every port to an external system ships a **stub adapter**, so two squads can build
+  against each other's contracts and never block, and the service runs with nothing
+  external provisioned.
 - Each context owns its own tables, ports and tests — one team's instability cannot
   cascade into another's service.
 
