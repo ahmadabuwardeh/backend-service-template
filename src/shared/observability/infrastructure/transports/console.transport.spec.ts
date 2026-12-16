@@ -37,7 +37,7 @@ describe('ConsoleTransport', () => {
     transport.send(entry());
 
     // Assert
-    expect(logSpy).toHaveBeenCalledWith('message', undefined);
+    expect(logSpy).toHaveBeenCalledWith('message', '');
   });
 
   it('send should write through the error channel when the level is ERROR', () => {
@@ -77,6 +77,34 @@ describe('ConsoleTransport', () => {
     transport.send(entry({ meta: { requestId: 'r-1' } }));
 
     // Assert
-    expect(logSpy).toHaveBeenCalledWith('message {"requestId":"r-1"}', undefined);
+    expect(logSpy).toHaveBeenCalledWith('message {"requestId":"r-1"}', '');
+  });
+
+  describe('through a real ConsoleLogger', () => {
+    let stdout: jest.SpyInstance;
+    let stderr: jest.SpyInstance;
+
+    beforeEach(() => {
+      logSpy.mockRestore();
+      errorSpy.mockRestore();
+      stdout = jest.spyOn(process.stdout, 'write').mockImplementation(() => true);
+      stderr = jest.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    });
+
+    it('send should print a single line when a LOG entry has no context', () => {
+      // Act
+      transport.send(entry());
+
+      // Assert
+      expect(stdout).toHaveBeenCalledTimes(1);
+    });
+
+    it('send should print a single line when an ERROR entry has neither stack nor context', () => {
+      // Act
+      transport.send(entry({ level: LogLevel.ERROR }));
+
+      // Assert
+      expect(stderr).toHaveBeenCalledTimes(1);
+    });
   });
 });

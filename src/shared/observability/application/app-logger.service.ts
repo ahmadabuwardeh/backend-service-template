@@ -1,3 +1,5 @@
+import { inspect } from 'node:util';
+
 import { Inject, Injectable, LoggerService } from '@nestjs/common';
 
 import { AppLogger } from '../domain/ports/app-logger.port';
@@ -13,8 +15,13 @@ export class AppLoggerService implements AppLogger, LoggerService {
     this.emit(LogLevel.LOG, message, context, meta);
   }
 
-  error(message: string, context?: string, meta?: Record<string, unknown>): void {
-    this.emit(LogLevel.ERROR, message, context, meta);
+  error(message: unknown, stack?: string, context?: string, meta?: Record<string, unknown>): void {
+    if (message instanceof Error) {
+      this.emit(LogLevel.ERROR, message.message, context, meta, stack ?? message.stack);
+      return;
+    }
+    const text = typeof message === 'string' ? message : inspect(message);
+    this.emit(LogLevel.ERROR, text, context, meta, stack);
   }
 
   warn(message: string, context?: string, meta?: Record<string, unknown>): void {

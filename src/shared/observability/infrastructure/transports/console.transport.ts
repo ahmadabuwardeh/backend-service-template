@@ -15,22 +15,25 @@ export class ConsoleTransport implements LogTransport {
 
   send(entry: LogEntry): void {
     const message = entry.meta ? `${entry.message} ${JSON.stringify(entry.meta)}` : entry.message;
+    // ConsoleLogger takes a trailing string as the context and prints any other trailing
+    // argument, undefined included, as one more message: a missing context goes in as ''.
+    const context = entry.context ?? '';
 
     switch (entry.level) {
       case LogLevel.ERROR:
-        this.logger.error(message, entry.stack, entry.context);
+        this.logger.error(message, entry.stack, context);
         break;
       case LogLevel.WARN:
-        this.logger.warn(message, entry.context);
+        this.logger.warn(message, context);
         break;
       case LogLevel.DEBUG:
-        this.logger.debug(message, entry.context);
+        this.logger.debug(message, context);
         break;
       case LogLevel.VERBOSE:
-        this.logger.verbose(message, entry.context);
+        this.logger.verbose(message, context);
         break;
       default:
-        this.logger.log(message, entry.context);
+        this.logger.log(message, context);
     }
   }
 }

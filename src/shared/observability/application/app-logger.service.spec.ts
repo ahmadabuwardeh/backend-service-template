@@ -1,3 +1,5 @@
+import { Logger } from '@nestjs/common';
+
 import { AppLoggerService } from './app-logger.service';
 import { LogTransport } from '../domain/ports/log-transport.port';
 import { LogLevel } from '../domain/value-objects/log-level.enum';
@@ -90,5 +92,79 @@ describe('AppLoggerService', () => {
     // Act & Assert — a broken transport must never crash the app
     expect(() => service.log('resilient')).not.toThrow();
     expect(secondTransport.send).toHaveBeenCalledTimes(1);
+  });
+
+  describe("through Nest's Logger", () => {
+    // main.ts installs the service with app.useLogger(), so every Nest Logger, the
+    // framework's own included, hands it its calls in Nest's argument order.
+    const nestDefaultLogger = Logger['staticInstanceRef'];
+
+    beforeEach(() => {
+      Logger.overrideLogger(service);
+    });
+
+    afterEach(() => {
+      Logger.overrideLogger(nestDefaultLogger);
+    });
+
+    it("error should carry the Error's stack and the context when Nest logs an unhandled exception", () => {
+      // Arrange
+      const exception = new Error('boom');
+
+      // Act — Nest's ExceptionsHandler logs whatever was thrown, as it was thrown
+      new Logger('ExceptionsHandler').error(exception);
+
+      // Assert
+      expect(transport.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          level: LogLevel.ERROR,
+          message: 'boom',
+          stack: exception.stack,
+          context: 'ExceptionsHandler',
+        }),
+      );
+    });
+
+    it('error should carry the stack and the context when a Logger is given a message and a stack', () => {
+      // Arrange
+      const stack = 'Error: connection refused\n    at notify (gateway.adapter.ts:40:7)';
+
+      // Act — how an adapter reports a failure it swallows: logger.error(message, error.stack)
+      new Logger('Gateway').error('Failed to notify the gateway', stack);
+
+      // Assert
+      expect(transport.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          level: LogLevel.ERROR,
+          message: 'Failed to notify the gateway',
+          stack,
+          context: 'Gateway',
+        }),
+      );
+    });
+
+    it('error should describe the thrown value when Nest logs one that is not an Error', () => {
+      // Act
+      new Logger('ExceptionsHandler').error({ code: 'E_GATEWAY' });
+
+      // Assert
+      expect(transport.send).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "{ code: 'E_GATEWAY' }", context: 'ExceptionsHandler' }),
+      );
+    });
+
+    it('log should carry the context when a Logger with a context logs a message', () => {
+      // Act
+      new Logger('RoutesResolver').log('routes mapped');
+
+      // Assert
+      expect(transport.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          level: LogLevel.LOG,
+          message: 'routes mapped',
+          context: 'RoutesResolver',
+        }),
+      );
+    });
   });
 });
