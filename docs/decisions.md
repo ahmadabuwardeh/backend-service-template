@@ -358,3 +358,32 @@ template give each request an ID?
   bootstrap or in a scheduled job, has none.
 - Outbound calls do not forward the ID yet: an adapter whose downstream should see it
   reads `currentRequestId()`.
+
+## Instants on the wire carry an offset (2026-12-17)
+
+**Asked:** example-context's create request read its window boundaries with
+`@Type(() => Date)` + `@IsDate()`, and every BC copied from the reference inherits
+that pattern. How should a request field that names a moment be read?
+
+**Findings:**
+
+- `@Type(() => Date)` is `new Date(value)`. It read `2026-03-01T09:00:00` in the
+  server's own time zone (09:00Z on a UTC server, 06:00Z on a UTC+3 one), accepted
+  `12/17/2026 09:00`, `March 1, 2026`, numbers and `true`, and rolled `2026-02-30`
+  over to 2 March. `@IsDate()` checks only that the result is a valid Date.
+- The DTO already told Swagger `format: date-time`, which OpenAPI defines as an
+  RFC 3339 date-time: seconds and an offset are mandatory. A client that sends what
+  the schema says loses nothing when the server enforces it, and `Date#toISOString()`
+  writes exactly that form.
+
+**Decision/Action:**
+
+- `@IsInstant()` (`src/shared/validation/`) validates and converts every request field
+  that names a moment. An RFC 3339 date-time with `Z` or `±hh:mm` becomes the Date it
+  names; anything else is a 400 whose message shows the expected form, a day its month
+  lacks and a leap second (which a Date cannot hold) included.
+- Combined with `@IsOptional()`, a null or missing value passes through untouched.
+- example-context uses it for `startsAt` and `endsAt` (its rule 10, scenarios ANN-19
+  to ANN-21). Responses keep `toISOString()`, which always writes UTC with `Z`.
+
+> Promoted to CLAUDE.md on 2026-12-17

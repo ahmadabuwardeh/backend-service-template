@@ -3,8 +3,9 @@
 // before any service code runs.
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsDate, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+
+import { IsInstant } from '../../../../shared/validation/is-instant.decorator';
 
 export class CreateAnnouncementRequestDto {
   @ApiProperty({ maxLength: 150, example: 'Scheduled Maintenance Window' })
@@ -21,21 +22,22 @@ export class CreateAnnouncementRequestDto {
   @ApiProperty({
     type: String,
     format: 'date-time',
-    description: 'Inclusive start of the visibility window (ISO 8601)',
+    example: '2026-03-01T09:00:00Z',
+    description:
+      'Inclusive start of the visibility window: an RFC 3339 date-time with an offset (Z or ±hh:mm)',
   })
-  @Type(() => Date)
-  @IsDate()
+  @IsInstant()
   startsAt: Date;
 
   @ApiPropertyOptional({
     type: String,
     format: 'date-time',
     nullable: true,
+    example: '2026-03-08T09:00:00Z',
     description:
-      'Exclusive end of the visibility window (ISO 8601). Omit for an open-ended announcement. Must be after startsAt.',
+      'Exclusive end of the visibility window, in the same form. Omit for an open-ended announcement. Must be after startsAt.',
   })
   @IsOptional()
-  @Type(() => Date)
-  @IsDate()
+  @IsInstant()
   endsAt?: Date;
 }

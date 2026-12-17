@@ -27,7 +27,8 @@ description: >
 - **Aggregates:** Announcement (DRAFT → PUBLISHED → ARCHIVED; ARCHIVED terminal).
 - **Rules:** 1 window ordering · 2 null = open-ended · 3 slug derived once ·
   4 publish idempotent · 5 no publish after window · 6 archive = soft delete ·
-  7 lists paginated + tiebroken · 8 notify best-effort · 9 kill switch binds stub.
+  7 lists paginated + tiebroken · 8 notify best-effort · 9 kill switch binds stub ·
+  10 boundaries are exact instants.
 - **Integrations:** notification gateway (outbound, best-effort).
 - **Danger zones:** the window is half-open (`endsAt` exclusive); visibility is
   computed at read time — there is no expiry job to "fix"; gateway failures must
@@ -125,7 +126,8 @@ by the placeholder `x-user-id` header (see the controller's doc comment).
 [OPEN · Auth] Which real roles map to the "manage" capability once the auth BC exists?
 
 1. An operator creates an announcement → status **DRAFT**, slug derived from the title
-   (`null` when the title yields none), window validated (`endsAt` after `startsAt`).
+   (`null` when the title yields none), window validated (each boundary an exact
+   instant, `endsAt` after `startsAt`).
 2. The operator publishes it → status **PUBLISHED**, `publishedAt` stamped once. The
    notification gateway is told, best-effort. Publishing is **idempotent**: publishing
    an already-published announcement returns it unchanged.
@@ -155,6 +157,11 @@ by the placeholder `x-user-id` header (see the controller's doc comment).
    notices are discarded. Safe because this port is write-side — a read-side port must
    instead refuse in a deployed environment rather than serve fixtures (see the module
    file's kill-switch note).
+10. Each window boundary names one exact instant. The API takes `startsAt` and
+    `endsAt` only as RFC 3339 date-times with an offset (`Z` or `±hh:mm`), seconds
+    included, and rejects anything else with 400: a time without an offset names a
+    different instant on every server, so it is refused, never guessed. The shared
+    `@IsInstant()` (`src/shared/validation/`) enforces it.
 
 ## VO Discipline
 

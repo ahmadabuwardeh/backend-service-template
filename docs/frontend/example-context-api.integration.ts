@@ -30,6 +30,13 @@
  * • **`endsAt: null` means open-ended**, not "unknown". Render "no end date", never
  *   an epoch date. The window is half-open: active at `startsAt`, expired at
  *   `endsAt` exactly.
+ * • **Send window boundaries as instants with an offset.** `startsAt` and `endsAt`
+ *   take an RFC 3339 date-time with `Z` or `±hh:mm`, seconds included, such as
+ *   `2026-03-01T09:00:00Z` or `2026-03-01T12:00:00+03:00`; `Date#toISOString()`
+ *   writes this form. Convert a `datetime-local` input with
+ *   `new Date(value).toISOString()` in the browser, which applies the user's own
+ *   offset. A time without an offset, a bare date, a local format such as
+ *   `12/17/2026 09:00` or a number is a 400: the server never guesses a time zone.
  * • **`slug` can be null** (title had nothing slug-worthy). Fall back to the id in
  *   URLs; never render the empty string.
  * • **`publishedAt` is null while DRAFT** — it is the publish timestamp, not
@@ -85,9 +92,9 @@ export interface CreateAnnouncementRequest {
   /** ≤150 chars. */
   title: string;
   body: string;
-  /** ISO 8601. */
+  /** RFC 3339 date-time with an offset, e.g. `2026-03-01T09:00:00Z` (`toISOString()`). */
   startsAt: string;
-  /** ISO 8601, strictly after startsAt. Omit for open-ended. */
+  /** Same form, strictly after startsAt. Omit for open-ended. */
   endsAt?: string;
 }
 

@@ -306,6 +306,10 @@ reuses the name of a process skill or a built-in Claude Code command.
 - **NestJS exception classes** — `NotFoundException`, `BadRequestException`, etc. —
   thrown from application/presentation layers only; the domain throws plain `Error`s
 - **DTOs with class-validator** on all request payloads
+- **Instants carry an offset** — a request field that names a moment uses
+  `@IsInstant()` (`src/shared/validation/`), which accepts only an RFC 3339 date-time
+  with `Z` or `±hh:mm`: a time without an offset names a different instant on every
+  server
 - **Pagination** on all list endpoints
 - **Deterministic ordering** on every list — an explicit tiebreak column, so equal sort
   values never reshuffle between reads
@@ -405,6 +409,7 @@ manager — **never in the repo**.
 | Env helpers (kill switches, `requireEnv`) | `src/shared/config/env.util.ts` |
 | Logger port + transports | `src/shared/observability/` |
 | Request IDs (`x-request-id` middleware, per-request context) | `src/shared/request-context/` |
+| Shared request validators (`@IsInstant()` for date-times) | `src/shared/validation/` |
 | CORS config | `src/shared/cors/cors.config.ts` |
 | Swagger setup | `src/shared/swagger/setup-swagger.ts` |
 | Guardrail & utility scripts | `scripts/` (shared helpers in `scripts/lib/`) |

@@ -140,6 +140,12 @@ describe('Announcements API (e2e smoke)', () => {
       startsAt: '2026-03-01T00:00:00.000Z',
     };
 
+    const postWindow = (window: Record<string, unknown>): request.Test =>
+      request(app.getHttpServer())
+        .post('/v1/announcements')
+        .set('x-user-id', 'user-1')
+        .send({ ...validBody, ...window });
+
     it('[ANN-01] should create a draft and return 201 when the payload is valid', async () => {
       // Arrange
       repository.create.mockResolvedValue(record());
@@ -184,6 +190,71 @@ describe('Announcements API (e2e smoke)', () => {
         .send({ ...validBody, endsAt: '2026-02-01T00:00:00.000Z' })
         .expect(400);
       expect(repository.create).not.toHaveBeenCalled();
+    });
+
+    it('[ANN-19] should store a start given with an offset as the instant it names', async () => {
+      // Arrange
+      repository.create.mockResolvedValue(record());
+
+      // Act
+      await postWindow({ startsAt: '2026-03-01T12:00:00+03:00' }).expect(201);
+
+      // Assert
+      expect(repository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ startsAt: new Date('2026-03-01T09:00:00.000Z') }),
+      );
+    });
+
+    it('[ANN-20] should reject a start without a time-zone offset with 400', async () => {
+      // Act
+      const response = await postWindow({ startsAt: '2026-03-01T09:00:00' }).expect(400);
+
+      // Assert — the message shows the caller the form that is accepted
+      expect(response.body.message).toEqual([
+        'startsAt must be an RFC 3339 date-time with an offset, such as 2026-03-01T09:00:00Z',
+      ]);
+      expect(repository.create).not.toHaveBeenCalled();
+    });
+
+    it('[ANN-20] should reject a start that is a date with no time with 400', async () => {
+      // Act & Assert
+      await postWindow({ startsAt: '2026-03-01' }).expect(400);
+      expect(repository.create).not.toHaveBeenCalled();
+    });
+
+    it('[ANN-20] should reject a start written as 12/17/2026 09:00 with 400', async () => {
+      // Act & Assert
+      await postWindow({ startsAt: '12/17/2026 09:00' }).expect(400);
+      expect(repository.create).not.toHaveBeenCalled();
+    });
+
+    it('[ANN-20] should reject a start sent as a number with 400', async () => {
+      // Act & Assert
+      await postWindow({ startsAt: 1772355600000 }).expect(400);
+      expect(repository.create).not.toHaveBeenCalled();
+    });
+
+    it('[ANN-20] should reject an end without a time-zone offset with 400', async () => {
+      // Act & Assert
+      await postWindow({ endsAt: '2026-03-08T09:00:00' }).expect(400);
+      expect(repository.create).not.toHaveBeenCalled();
+    });
+
+    it('[ANN-21] should reject a start on 30 February with 400', async () => {
+      // Act & Assert
+      await postWindow({ startsAt: '2026-02-30T09:00:00Z' }).expect(400);
+      expect(repository.create).not.toHaveBeenCalled();
+    });
+
+    it('[ANN-04] should create an open-ended draft when endsAt is null', async () => {
+      // Arrange
+      repository.create.mockResolvedValue(record());
+
+      // Act
+      await postWindow({ endsAt: null }).expect(201);
+
+      // Assert
+      expect(repository.create).toHaveBeenCalledWith(expect.objectContaining({ endsAt: null }));
     });
   });
 

@@ -1,6 +1,6 @@
 # Example Context (Announcements) — BDD Scenarios
 
-> Signed off: Ahmad Abuwardeh, 2026-12-13, sha:53fd00f85d2c
+> Signed off: Ahmad Abuwardeh, 2026-12-17, sha:7fa7b6533b71
 
 These scenarios are the human-reviewed quality gate: the spec files assert exactly
 these behaviours, including every failure path, and every test that asserts one starts
@@ -38,6 +38,34 @@ unimplemented.
     When the announcement is created
     Then it is stored with no end date
     And it will remain visible indefinitely once published
+
+  Scenario: [ANN-19] A window boundary given with a time-zone offset is stored as the instant it names
+    Given a visibility window that starts at 12:00 on 1 March 2026 at UTC+03:00
+    When the operator creates the announcement
+    Then the stored window starts at 09:00 on 1 March 2026 UTC
+
+  Scenario Outline: [ANN-20] A window boundary that names no exact instant is rejected
+    Given a visibility window whose <boundary> is <value>
+    When the operator tries to create the announcement
+    Then the request is rejected as invalid
+    And nothing is stored
+
+    Examples:
+      | boundary | value                                    |
+      | start    | a date and time with no time-zone offset |
+      | start    | a date with no time                      |
+      | start    | a date written as 12/17/2026 09:00       |
+      | start    | a number                                 |
+      | end      | a date and time with no time-zone offset |
+
+  # A time without an offset names a different instant on every server, so it is
+  # refused rather than guessed. The frontend contract shows the accepted form.
+
+  Scenario: [ANN-21] A window boundary on a day its month does not have is rejected
+    Given a visibility window that starts on 30 February 2026
+    When the operator tries to create the announcement
+    Then the request is rejected as invalid
+    And nothing is stored
 
 ## Feature: Publish Announcement
 
