@@ -25,7 +25,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|mcp__terminal__.*",
+        "matcher": "Bash|Edit|MultiEdit|Write|mcp__terminal__.*",
         "hooks": [
           {
             "type": "command",

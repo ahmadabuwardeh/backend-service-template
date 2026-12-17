@@ -247,8 +247,8 @@ documents its mechanics.
   (elsewhere, a terminal of their own). It shows what changed since the last sign-off,
   asks them to confirm, and writes the `> Signed off:` line. An
   agent never runs it or writes that line, and a hook
-  (`.claude/hooks/guard-sign-off.mjs`) refuses the command if one tries; the agent
-  shows the same changes with `npm run diff:scenarios -- <bc>`, which never signs.
+  (`.claude/hooks/guard-sign-off.mjs`) refuses any command or edit that would; the
+  agent shows the same changes with `npm run diff:scenarios -- <bc>`, which never signs.
   The fingerprint covers behaviour, not comments or IDs: editing a scenario fails the
   check until the developer signs again.
 
