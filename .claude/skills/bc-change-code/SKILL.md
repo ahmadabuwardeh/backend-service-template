@@ -34,13 +34,18 @@ discovery and elimination of old code paths that contradict the updated design.
 that implemented the old behaviour must be provably gone — deleted, replaced, or
 explicitly blocked by the new logic.
 
-**Two stops, nothing in between.** The session waits for the developer exactly twice:
+**Two stops at most, often one.** The session waits for the developer at most twice:
 
 1. **The briefing** (Phase 2a) — routing, open review findings, the ghost behaviour
    report and the consequence questions, in ONE message.
 2. **The sign-off** (Phase 4) — the scenario diff, the test plan and the
    implementation plan, approved together. When the scenarios changed, the developer
    approves by running `npm run sign:scenarios -- <bc-name>`.
+
+When you can recommend an answer to every question in the briefing, the two stops
+become one (**the one-stop path**, Phase 2a): the briefing also carries the sign-off
+written for those answers, and one sign-off approves the answers and the plan
+together. An answer the developer changes brings the second stop back.
 
 Everything else runs without waiting. Two things interrupt the run instead: a routing
 failure in Phase 0-pre (no owning BC, or two), which ends this task; and execution
@@ -159,7 +164,7 @@ Describe the enhancement in structured terms:
 [Numbered list of what the code should do after the change]
 ```
 
-### Phase 2a — The Briefing (stop 1 of 2)
+### Phase 2a — The Briefing (the first stop, or the only one)
 
 Send ONE message, in this order, then wait:
 
@@ -172,6 +177,16 @@ Send ONE message, in this order, then wait:
 5. **The consequence questions** (below) — numbered; offer the likely options where
    the answer space is bounded.
 6. **The read footer** (Phase 0c).
+
+**The one-stop path.** When every question in the briefing has an answer you can
+recommend (each consequence question, open review finding and drift item), hold the
+briefing back. Take the recommended answers, run Phase 2b and Phase 3 on them, and
+send the briefing with each question's recommended answer, followed in the same
+message by the Phase 4 sign-off written for those answers. Signing off approves the
+answers and the plan together. If the developer changes an answer instead, revise the
+skill files for it and send the sign-off again (Phase 4): that is the second stop. A
+question whose answer only the developer can know means two stops: send the briefing
+on its own.
 
 #### The consequence questions (mandatory)
 
@@ -211,11 +226,12 @@ existing flows. Please answer each question:
 > Without asking this, the AI would add the close endpoint correctly but leave the
 > per-item creation in place — producing ghost behavior where both paths run.
 
-**Do not proceed to Phase 2b until every question in the briefing is answered.**
+**Do not proceed to Phase 2b until every question in the briefing is answered**: on
+the one-stop path, by the recommendations the sign-off will confirm.
 
 ### Phase 2b — Ripple Effect Analysis
 
-Using the user's answers from Phase 2a, produce:
+Using the answers from Phase 2a (on the one-stop path, the recommended ones), produce:
 
 ```
 ### Old behaviour confirmed REMOVED (user confirmed)
@@ -246,7 +262,8 @@ Proceed with full scope? [yes / no — or describe narrower scope]
 
 Update the skill files to reflect the new behaviour **before writing any source code**.
 The updated skill becomes the specification the implementation must match — once the
-developer signs it off in Phase 4. Until then it is a draft.
+developer signs it off in Phase 4. Until then it is a draft. On the one-stop path,
+this phase runs before the briefing is sent, on the recommended answers.
 
 Files that commonly need updates:
 
@@ -313,9 +330,10 @@ Skill files: already up to date — this change implements the design already do
 
 ---
 
-## Phase 4 — The Sign-off: Scenarios + Plan (stop 2 of 2)
+## Phase 4 — The Sign-off: Scenarios + Plan (the second stop, or part of the only one)
 
-Send ONE message, in this order, then wait:
+Send ONE message, in this order, then wait. On the one-stop path, this follows the
+briefing in the same message.
 
 1. **The scope warning** from Phase 2b, if there is one.
 2. **The scenario diff** — the output of `npm run diff:scenarios -- <bc-name>`, plus
@@ -343,21 +361,32 @@ Send ONE message, in this order, then wait:
 End the message with how to answer:
 
 ```
-To approve, run in your own terminal:  npm run sign:scenarios -- <bc-name>
-It shows the scenario changes since your last sign-off and asks you to confirm.
-To change anything, tell me what — I'll revise and show the diff again.
+To approve, run the sign-off below: it shows the scenario changes since your last
+sign-off and asks you to confirm. Then tell me it's signed. To change anything, tell
+me what — I'll revise and show the diff again.
 ```
 
-When the scenarios did not change and their sign-off is current, a plain "approved"
-is enough.
+followed by the command, alone in its own `bash` block:
+
+```bash
+npm run sign:scenarios -- <bc-name>
+```
+
+The Claude desktop app shows a Run button on a one-line `bash` block and runs the
+command in its terminal, where the developer reads the diff and answers `y`;
+elsewhere they run it in a terminal of their own. Where the client offers reply
+buttons, make "Signed" one. When the scenarios did not change and their sign-off is
+current, a plain "approved" is enough.
 
 **Never run `sign:scenarios` yourself** — a PreToolUse hook refuses it, and the
 script will not run without an interactive terminal. Running it is the developer's
 approval: the line it writes is the only evidence the gate happened, and its
 fingerprint makes `check:bdd --strict` reject any later edit to the scenarios until
-the developer approves again. If the developer approves in words instead, ask them
-to run it.
-Confirm the sign-off is current with `npm run check:bdd -- <bc-name>` before Phase 5.
+the developer approves again. If the developer approves in words instead, point them
+to the command.
+When they say it's signed, confirm with `npm run check:bdd -- <bc-name>` before
+Phase 5. If it still reports the old sign-off, the script may still be waiting for
+their answer in the terminal: say so and wait, rather than asking them to sign again.
 Never change a version after showing it for sign-off — revise, show the diff again,
 and wait again.
 
@@ -583,11 +612,11 @@ compressed form with ONE stop, but two steps are never dropped:
 **The one stop** merges the briefing and the sign-off, sent once the failing test
 from step 2 has run: the routing line, the scenario diff (or "scenario already
 correct — code drift"), the failing test with the failure it shows, and the fix
-plan, in ONE message. The developer approves by running
-`npm run sign:scenarios -- <bc-name>` when the scenario changed, or with a plain
-"approved" when it did not. If the fix would change behaviour beyond the bug
+plan, in ONE message. When the scenario changed, the message ends with the sign-off
+command as in Phase 4 and the developer runs it; when it did not, a plain "approved"
+is enough. If the fix would change behaviour beyond the bug
 itself, it is not a bugfix: ask the consequence questions in that message, and the
-full two-stop flow applies from there.
+full flow from Phase 2a applies from there.
 
 Then, compressed: Phase 6 ghost sweep scoped to the identifiers the fix touched;
 skill-file sync per Phase 3 (often nothing to change beyond the scenario from

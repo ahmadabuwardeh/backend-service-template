@@ -2,8 +2,10 @@
 
 BC-scoped conclusions for Example Context. Format per entry: **Asked → Findings → Decision/Action**.
 
-Do not duplicate entries into the global `docs/decisions.md` scratchpad unless the
-decision is truly cross-cutting (methodology, workflow, architecture across BCs).
+Each decision is logged once, in the narrowest log that covers all of it: here when it
+decides only Example Context, in the root `docs/decisions.md` when it decides more
+(methodology, workflow, architecture across BCs). When one of those matters here, link
+to its entry in one line instead of copying it.
 
 This file is **append-only**. Never edit or delete older entries. Add a new dated entry
 that states what is superseded. Current behaviour is defined by the **latest** entry on a topic.

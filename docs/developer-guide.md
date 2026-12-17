@@ -50,6 +50,13 @@ Claude runs the whole process and **stops at the points where your approval is
 needed** — read what it shows you at those stops; that's where your judgement
 matters most.
 
+**One task per session.** When a task is done (committed, or handed on), start a new
+session for the next one. Each step Claude takes re-reads the whole conversation, so
+a long session gets slower and costlier with every step, and once it has to summarise
+itself it starts losing details. A new session loses nothing that matters: the feature
+area's docs hold what was decided, and the opening change check picks up everything
+done since. This is the biggest saving in time and tokens you control.
+
 ---
 
 ## Which command do I use?
@@ -92,14 +99,19 @@ point it at the intake form: `/bc-bootstrap <name> — brief: docs/briefs/<name>
 product owner; leave unknowns as `?`, Claude will ask rather than guess. A filled
 example: `.claude/skills/example-context/bc-brief.md`.)
 
-**`/bc-change-code`** — Claude stops for you exactly twice. **The briefing** comes
+**`/bc-change-code`** — Claude stops for you at most twice. **The briefing** comes
 first: what it found in the code, and questions like *"now that X exists, should the
 old way still happen?"* Answer carefully. Saying "keep both" without thinking is how
 the same job ends up running twice in two places. **The sign-off** comes second: the
 scenario changes, the tests it will write first and the file-by-file plan, in one
-message. If you agree, approve by running `npm run sign:scenarios -- <area>` in
-your own terminal: it shows the scenario changes since your last sign-off and asks
-you to confirm. The line it writes is the record that a person approved the
+message. When Claude can recommend an answer to every briefing question, both come in
+one message: the questions with its recommended answers, then the sign-off written
+for them. Signing approves both; answer differently and you get a revised sign-off.
+
+To approve, run the command at the end of Claude's message; in the Claude desktop
+app, click its Run button. It shows the scenario changes since your last sign-off and
+asks you to confirm: type `y`, then tell Claude it's signed. The line it writes is the
+record that a person approved the
 behaviour, so Claude never runs it — a hook stops it if it tries. Claude then
 writes the tests, watches them fail, and
 implements until they pass — including tests proving the old behaviour is gone.
@@ -149,6 +161,9 @@ to reviewers — use it only when it's true.
 - When a question gets answered: delete its `[OPEN]` tag **and** write the answer
   in that area's `decisions.md` (what was asked → what we found → what we
   decided), in the same piece of work.
+- Write each decision down once: in the area's `decisions.md` when it affects only
+  that area, in `docs/decisions.md` when it affects more. Anywhere else that needs it
+  gets a one-line link, not a copy.
 - Never edit old entries in `decisions.md` — add a new one that replaces
   them. The log is only useful if history can be trusted.
 
@@ -190,7 +205,7 @@ to reviewers — use it only when it's true.
 | **Skill files** | A feature area's docs folder — Claude's memory of how it works |
 | **BDD scenarios** | Behaviour written as plain-English examples (Given / When / Then); tests are generated from them |
 | **Scenario ID** | The tag at the start of a scenario's title, like `[ANN-03]`. Every test that checks that scenario starts its title with the same tag — that's how the push check knows each scenario is tested |
-| **Sign-off line** | The line at the top of a scenarios file saying who approved the behaviour, and when. You write it by running `npm run sign:scenarios` in your own terminal, which shows what changed and asks you to confirm; any later change to the scenarios needs a new one |
+| **Sign-off line** | The line at the top of a scenarios file saying who approved the behaviour, and when. You write it by running `npm run sign:scenarios` (the Run button on the command at the end of Claude's request), which shows what changed and asks you to confirm; any later change to the scenarios needs a new one |
 | **Ghost behaviour** | Old behaviour that should have been deleted but is still running alongside the new |
 | **BC brief** | A one-page intake form: what a new feature area should do, filled in with the product owner |
 | **BRD / PRD** | A requirements document from the product side |

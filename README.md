@@ -44,8 +44,8 @@ methodology, not just a folder layout. Cloning this gives you:
    `package.json`, `src/shared/swagger/setup-swagger.ts` and the Project Context
    section of `CLAUDE.md`, then `git init` and make the initial commit.
 2. **Install and verify.** `npm install`, then `npm run build`, `npm test` and
-   `npm run test:e2e` — the template ships green (193 tests across the reference BC,
-   shared pieces and the e2e smoke suite).
+   `npm run test:e2e` — the template ships green: the reference BC, the shared pieces
+   and the e2e smoke suite all pass.
    `cp .env.example .env` for local values. Booting the app (`npm run start:dev`)
    additionally needs a reachable PostgreSQL matching the `DB_*` variables; the tests
    do not.

@@ -4,10 +4,12 @@ Concluded discussions that span many BCs: methodology decisions, workflow rules,
 architectural choices. Format per entry: **Asked → Findings → Decision/Action**. Log
 only final conclusions — never in-progress deliberation.
 
-**BC-scoped decisions do not belong here.** They go in
+**Each decision is logged once, in the narrowest log that covers all of it**, so
+BC-scoped decisions do not belong here. They go in
 `.claude/skills/<bc-name>/decisions.md`, which is append-only: never edit or
 delete older entries; when a decision changes, add a new dated entry that states what
-it supersedes.
+it supersedes. A BC log that needs an entry from here links to it in one line instead
+of copying it.
 
 **Promotion rule.** When a decision has stabilised into a standing rule, migrate its
 conclusion into the relevant `SKILL.md` (or `CLAUDE.md` if cross-cutting) and add one
@@ -387,3 +389,60 @@ that pattern. How should a request field that names a moment be read?
   to ANN-21). Responses keep `toISOString()`, which always writes UTC with `Z`.
 
 > Promoted to CLAUDE.md on 2026-12-17
+
+## Less for the developer to do: one-click sign-off, one stop, one log, one task per session (2026-12-17)
+
+**Asked:** A review of the whole flow, after the `reminder` flow test and the date
+fix, asked whether the methodology is easy to use, what it costs in tokens and
+whether it is over-engineered. The developer found signing off in a terminal
+complicated. What can be lighter without losing a gate?
+
+**Findings:**
+
+- Three sign-offs took nine messages and terminal runs: the developer switched to a
+  terminal, typed the command with the BC's name, answered `y` and came back to say
+  so. The agent cannot take that over. The guard hook and the script's TTY check are
+  what make the sign-off line evidence that a person approved, and an agent does not
+  weaken its own safety checks, even when asked.
+- The Claude desktop app shows a Run button on a one-line `bash` block in a reply and
+  runs the command in its own terminal, where the developer reads the diff and
+  answers `y`. The developer still runs it, so the hook and the TTY check stay as
+  they are.
+- In the date fix, the "Signed it" reply came a few seconds before the script wrote
+  the line, so the first check still found the old sign-off.
+- In the date fix, each of the briefing's three questions carried a recommended
+  answer, and the developer took all three. The second stop then approved the
+  scenarios and the plan written from those answers.
+- The date rule was logged twice, in this log and in example-context's, which
+  repeats the findings although it points here. The BC log's header allowed it: it
+  forbade copies into this log only for decisions that are not cross-cutting. The
+  date fix also had to update the README's test count by hand; nothing checks such a
+  count, so a change that forgets it leaves it wrong.
+- The session that ran the flow test and its fixes made 901 tool calls through 15
+  compactions and hit the usage limit twice. Late in it, each step re-read about
+  280k tokens; a new session starts under 90k. The skill files and the drift report
+  already let a new session pick up where an old one stopped.
+
+**Decision/Action:**
+
+- The agent ends a sign-off request with `npm run sign:scenarios -- <bc>` alone in a
+  one-line `bash` block. In the desktop app the developer clicks Run, answers `y` and
+  tells the agent it is signed (a "Signed" reply button where the client offers one);
+  elsewhere they run it in a terminal of their own. When the check still finds the
+  old sign-off, the agent says the script may still be waiting and waits, rather than
+  asking for a second run. The hook and the script are unchanged, so the agent still
+  cannot sign. This refines the 2026-12-14 entry on the drift report, where approval
+  happens in the developer's own terminal: the app's terminal is one, since the
+  developer runs the command there.
+- `/bc-change-code` stops once when it can recommend an answer to every briefing
+  question: the briefing carries the sign-off written for those answers, and one
+  sign-off approves both. An answer the developer changes brings the second stop
+  back.
+- Each decision is logged once, in the narrowest log that covers all of it; any other
+  log that needs it links to the entry in one line. Docs state no counts that
+  ordinary work changes, and the README's test count is gone. Entries already logged
+  twice stay as they are, since the logs are append-only.
+- The developer guide advises one task per session, the biggest saving in time and
+  tokens that the developer controls.
+
+> Promoted to CLAUDE.md, docs/developer-guide.md and the process skills on 2026-12-17

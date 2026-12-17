@@ -20,7 +20,8 @@
     exactly.
 
   Sign-off: the developer approves these scenarios by running
-  `npm run sign:scenarios -- <bc-name>` in their own terminal; it shows the scenarios
+  `npm run sign:scenarios -- <bc-name>` (the Run button on the command at the end of
+  the agent's request, or a terminal of their own); it shows the scenarios
   (or the changes since the last sign-off), asks them to confirm, and writes the
   sign-off line under the title. Editing a scenario afterwards fails check:bdd until
   they sign again; comments can change freely, and IDs are not part of what is

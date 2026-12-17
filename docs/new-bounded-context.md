@@ -48,8 +48,9 @@ was originally asked for; the living spec is always `SKILL.md`.
    prefix from the domain that no other BC uses.
 6. **Human sign-off on the scenarios.** This is the quality gate — cheaper to fix a
    wrong rule here than in code. Do not start implementation before it. You approve
-   by running `npm run sign:scenarios -- <bc-name>` in your own terminal — it shows
-   the scenarios and asks you to confirm; the fingerprint it records makes
+   by running `npm run sign:scenarios -- <bc-name>` (in the Claude desktop app, the
+   Run button on the command at the end of Claude's request) — it shows the
+   scenarios and asks you to confirm; the fingerprint it records makes
    `check:bdd` fail if the scenarios change later without a new sign-off.
 7. Register the BC in the skill table in `CLAUDE.md`.
 

@@ -315,11 +315,11 @@ Scenarios must use ubiquitous language terms — never use raw column names or A
 Each scenario's title starts with its ID, `[<PREFIX>-<NN>]` (see the template): a new scenario takes the BC's next unused number, and an ID is never reused or renumbered, so a removed scenario's tests can never pass for a new one. Removing a scenario leaves its ID on the tests that asserted it, and `check:bdd` fails on them until `bc-change-code` removes that behaviour — say so in the session summary.
 
 **Sign-off.** Changed scenarios are a draft until the developer approves them. Show
-the scenario diff (`npm run diff:scenarios -- <bc-name>`); the developer approves by
-running
-`npm run sign:scenarios -- <bc-name>` in their own terminal, which shows them the
-changes and asks them to confirm — never run it yourself (a PreToolUse hook refuses
-it).
+the scenario diff (`npm run diff:scenarios -- <bc-name>`) and end the message with
+`npm run sign:scenarios -- <bc-name>` alone in its own `bash` block. The developer
+runs it (in the Claude desktop app, with the Run button on that block), and it shows
+them the changes and asks them to confirm — never run it yourself (a PreToolUse hook
+refuses it).
 The fingerprint it records lets `npm run check:bdd -- --strict` reject any later
 unapproved edit, so a refinement that ends without the sign-off blocks the next push
 until it happens — say so in the session summary.
@@ -388,7 +388,7 @@ End every session with a structured summary:
 - [file]: [one-line description of change]
 
 ### Scenario sign-off
-[the sign-off line] / Scenarios unchanged / AWAITING — run npm run sign:scenarios -- <bc-name>
+[the sign-off line] / Scenarios unchanged / AWAITING — the sign-off command ends this summary
 
 ### Open questions [OPEN]
 - [question]: deferred because [reason]
@@ -403,6 +403,8 @@ End every session with a structured summary:
 ```
 
 This ensures nothing gets lost between sessions and the next refinement has a clear starting point.
+When the sign-off is AWAITING, end the summary with `npm run sign:scenarios -- <bc-name>`
+alone in its own `bash` block, as in 5c.
 
 ---
 

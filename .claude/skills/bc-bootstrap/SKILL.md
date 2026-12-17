@@ -134,13 +134,15 @@ developer chooses. If none fire, state `Cohesion check passed` and continue.
 
 ### Phase 2a — Scenario Sign-off (hard gate)
 
-Present `bdd-scenarios.md` to the developer for explicit approval. The developer
-approves by running, in their own terminal:
+Present `bdd-scenarios.md` to the developer for explicit approval, and end the message
+with the command they approve by, alone in its own `bash` block:
 
-```
+```bash
 npm run sign:scenarios -- <bc-name>
 ```
 
+The Claude desktop app shows a Run button on it and runs it in its terminal; elsewhere
+the developer runs it in a terminal of their own.
 It lists the scenarios (on a re-sign, the changes since the last sign-off), asks them
 to confirm, and writes `> Signed off: <name>, <YYYY-MM-DD>, sha:<fingerprint>` at the
 top of the file. The fingerprint covers the behaviour (features, scenarios, steps,
@@ -153,7 +155,9 @@ the script will not run without an interactive terminal.
 **Do not write any source code before the sign-off is current**
 (`npm run check:bdd -- <bc-name>` reports it). If scenarios change later in the
 session, re-present the diff (`npm run diff:scenarios -- <bc-name>`) and ask the
-developer to sign again.
+developer to sign again. If the developer says it's signed and the check still
+disagrees, the script may still be waiting for their answer in the terminal: say so
+and wait.
 
 ---
 

@@ -89,10 +89,12 @@ Concluded discussions — methodology decisions, workflow rules, architectural c
 are logged as **Asked → Findings → Decision/Action**; deliberation still in progress is
 not.
 
-- **BC-scoped decisions** (domain rules, ACL contracts, orchestration, answered open
-  questions) go in `.claude/skills/<bc-name>/decisions.md`, created if missing;
-  the root `docs/decisions.md` takes **cross-cutting and methodology** decisions
-  only.
+- **Each decision is logged once**, in the narrowest log that covers all of it: the
+  BC's `.claude/skills/<bc-name>/decisions.md` (created if missing) when it decides
+  only that BC — domain rules, ACL contracts, orchestration, answered open
+  questions — and the root `docs/decisions.md` when it decides more:
+  **cross-cutting and methodology** decisions. Any other log that needs it links to
+  the entry in one line, never copies it: copies drift apart.
 - BC logs are **append-only**: a changed decision gets a new dated entry that
   supersedes the old one.
 - **Promotion:** once a decision is a standing rule, move its conclusion into the BC's
@@ -212,7 +214,9 @@ from code. **Always read the relevant skill before touching code in that area.**
   the BC in the table above in the same task.
 
 > **Sync rule:** when any code under `src/<bc-name>/**` changes, update the relevant
-> skill files in the same task, before marking the work complete.
+> skill files in the same task, before marking the work complete. Docs state no counts
+> that ordinary work changes (how many tests, scenarios or files): no check catches
+> them going stale.
 
 ### Guardrails — the sync rule is enforced, not just stated
 
@@ -238,8 +242,10 @@ documents its mechanics.
   marked `<!-- bdd-coverage: lenient -->` are reported, not enforced (the adoption
   ratchet).
 - **Only the developer signs scenarios off**, by running
-  `npm run sign:scenarios -- <bc>` in their own terminal: it shows what changed since
-  the last sign-off, asks them to confirm, and writes the `> Signed off:` line. An
+  `npm run sign:scenarios -- <bc>`: the agent ends its request with the command alone
+  in a `bash` block, which the Claude desktop app runs in its terminal with one click
+  (elsewhere, a terminal of their own). It shows what changed since the last sign-off,
+  asks them to confirm, and writes the `> Signed off:` line. An
   agent never runs it or writes that line, and a hook
   (`.claude/hooks/guard-sign-off.mjs`) refuses the command if one tries; the agent
   shows the same changes with `npm run diff:scenarios -- <bc>`, which never signs.
