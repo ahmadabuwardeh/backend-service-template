@@ -14,7 +14,9 @@ export class ConsoleTransport implements LogTransport {
   private readonly logger = new ConsoleLogger();
 
   send(entry: LogEntry): void {
-    const message = entry.meta ? `${entry.message} ${JSON.stringify(entry.meta)}` : entry.message;
+    // The request ID leads the message, as tagged loggers print it: "[<id>] message".
+    const text = entry.requestId ? `[${entry.requestId}] ${entry.message}` : entry.message;
+    const message = entry.meta ? `${text} ${JSON.stringify(entry.meta)}` : text;
     // ConsoleLogger takes a trailing string as the context and prints any other trailing
     // argument, undefined included, as one more message: a missing context goes in as ''.
     const context = entry.context ?? '';

@@ -41,6 +41,11 @@ describe('getCorsConfig', () => {
     expect(getCorsConfig().credentials).toBe(true);
   });
 
+  it('getCorsConfig should expose the x-request-id header when called', () => {
+    // Act & Assert — without it, browser code on another origin cannot read the header
+    expect(getCorsConfig().exposedHeaders).toEqual(['x-request-id']);
+  });
+
   it('getCorsConfig should allow a request when it has no Origin header', () => {
     // Act & Assert
     expect(checkOrigin(undefined)).toEqual(ALLOWED);

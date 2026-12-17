@@ -5,6 +5,7 @@ import { Logger } from '@nestjs/common';
 import { AppLoggerService } from './app-logger.service';
 import { LogTransport } from '../domain/ports/log-transport.port';
 import { LogLevel } from '../domain/value-objects/log-level.enum';
+import { runWithRequestId } from '../../request-context/request-context.util';
 
 describe('AppLoggerService', () => {
   let transport: jest.Mocked<LogTransport>;
@@ -94,6 +95,19 @@ describe('AppLoggerService', () => {
     // Act & Assert — a broken transport must never crash the app
     expect(() => service.log('resilient')).not.toThrow();
     expect(secondTransport.send).toHaveBeenCalledTimes(1);
+  });
+
+  it('log should stamp the request ID only on entries written while a request is handled', () => {
+    // Act
+    service.log('booting');
+    runWithRequestId('req-1', () => service.log('handling'));
+
+    // Assert
+    const entries = transport.send.mock.calls.map(([entry]) => entry);
+    expect(entries.map(({ message, requestId }) => ({ message, requestId }))).toEqual([
+      { message: 'booting', requestId: undefined },
+      { message: 'handling', requestId: 'req-1' },
+    ]);
   });
 
   describe("through Nest's Logger", () => {

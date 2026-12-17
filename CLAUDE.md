@@ -400,10 +400,11 @@ manager — **never in the repo**.
 
 | What | Where |
 | --- | --- |
-| App bootstrap (versioning, validation pipe, helmet, CORS, health) | `src/main.ts` |
+| App bootstrap (request IDs, versioning, validation pipe, helmet, CORS, health) | `src/main.ts` |
 | Module registry (one import per BC) | `src/app.module.ts` |
 | Env helpers (kill switches, `requireEnv`) | `src/shared/config/env.util.ts` |
 | Logger port + transports | `src/shared/observability/` |
+| Request IDs (`x-request-id` middleware, per-request context) | `src/shared/request-context/` |
 | CORS config | `src/shared/cors/cors.config.ts` |
 | Swagger setup | `src/shared/swagger/setup-swagger.ts` |
 | Guardrail & utility scripts | `scripts/` (shared helpers in `scripts/lib/`) |

@@ -321,3 +321,40 @@ should change the template, and how?
   lint warnings that every BC copying its shape inherited.
 
 > Promoted to CLAUDE.md, docs/testing.md and the process skills on 2026-12-16
+
+## Request IDs: `x-request-id` in, out and on every log line (2026-12-17)
+
+**Asked:** The end-to-end flow test's review found that no log line could be tied to
+the request that wrote it: nothing in `src/` read, made or passed on a request ID, so
+`/bc-review` Lens 8 would report traceability as missing for every BC. How should the
+template give each request an ID?
+
+**Findings:**
+
+- Proxies and calling services often send an `x-request-id` of their own (nginx's
+  `$request_id`, Heroku's router, Envoy). Keeping it ties this service's log lines to
+  theirs.
+- The ID is written into log lines and echoed in a response header, so a value taken
+  from a request could forge a log line or inject a header unless it is restricted.
+- `AsyncLocalStorage` keeps a value across every await of one request without
+  threading it through each call. The end-to-end test shows it survives Nest's body
+  parsing, its exception handling and overlapping requests.
+- Registered with `app.use()` first in `main.ts`, the middleware runs before CORS,
+  body parsing and routing, so every response carries the header: errors, 404s and
+  CORS preflights included. Browser code on another origin can read the header only
+  when CORS exposes it.
+
+**Decision/Action:**
+
+- `requestIdMiddleware` (`src/shared/request-context/`) keeps an incoming
+  `x-request-id` when it is 1 to 128 letters, digits or `. _ : + / = -`, and otherwise
+  generates a UUID. A value outside that set is replaced, never cleaned up. A caller
+  can choose its own ID, so the ID serves correlation only, never authorisation or
+  deduplication.
+- `main.ts` registers the middleware first. It returns the ID in the response's
+  `x-request-id` header, and the CORS config exposes that header to browser code.
+- `AppLoggerService` stamps the current ID on every entry as `LogEntry.requestId`,
+  and the console transport prints it. An entry written outside a request, at
+  bootstrap or in a scheduled job, has none.
+- Outbound calls do not forward the ID yet: an adapter whose downstream should see it
+  reads `currentRequestId()`.

@@ -6,6 +6,7 @@ import { AppLogger } from '../domain/ports/app-logger.port';
 import { LOG_TRANSPORTS, LogTransport } from '../domain/ports/log-transport.port';
 import { LogEntry } from '../domain/value-objects/log-entry.interface';
 import { LogLevel } from '../domain/value-objects/log-level.enum';
+import { currentRequestId } from '../../request-context/request-context.util';
 
 // The frames of a stack trace follow its first line, indented: "\n    at fn (file:1:2)".
 const STACK_FRAMES = /\n\s+at /;
@@ -39,7 +40,12 @@ export class AppLoggerService implements AppLogger, LoggerService {
   }
 
   private emit(level: LogLevel, message: unknown, params: unknown[]): void {
-    const entry: LogEntry = { level, timestamp: new Date(), ...readArguments(message, params) };
+    const entry: LogEntry = {
+      level,
+      timestamp: new Date(),
+      ...readArguments(message, params),
+      requestId: currentRequestId(),
+    };
 
     for (const transport of this.transports) {
       try {

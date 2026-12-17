@@ -101,6 +101,24 @@ describe('ConsoleTransport', () => {
     expect(logSpy).toHaveBeenCalledWith('message {"requestId":"r-1"}', '');
   });
 
+  it('send should put the request ID before the message when the entry has one', () => {
+    // Act
+    transport.send(entry({ requestId: 'req-1', meta: { key: 'value' } }));
+
+    // Assert
+    expect(logSpy).toHaveBeenCalledWith('[req-1] message {"key":"value"}', '');
+  });
+
+  it('send should put the request ID before an ERROR message when the entry has one', () => {
+    // Act
+    transport.send(
+      entry({ level: LogLevel.ERROR, requestId: 'req-1', stack: 'stack', context: 'Ctx' }),
+    );
+
+    // Assert
+    expect(errorSpy).toHaveBeenCalledWith('[req-1] message', 'stack', 'Ctx');
+  });
+
   describe('through a real ConsoleLogger', () => {
     let stdout: jest.SpyInstance;
     let stderr: jest.SpyInstance;

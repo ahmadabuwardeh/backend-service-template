@@ -10,6 +10,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { getCorsConfig } from './shared/cors/cors.config';
 import { AppLoggerService } from './shared/observability/application/app-logger.service';
+import { requestIdMiddleware } from './shared/request-context/request-id.middleware';
 import { setupSwagger } from './shared/swagger/setup-swagger';
 
 async function bootstrap() {
@@ -23,6 +24,9 @@ async function bootstrap() {
     defaultVersion: '1',
   });
 
+  // First, so every response carries the request's ID (errors and CORS preflights
+  // included) and everything after it runs inside the request's context.
+  app.use(requestIdMiddleware);
   app.use(helmet());
   app.enableCors(getCorsConfig());
 

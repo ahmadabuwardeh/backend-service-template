@@ -1,5 +1,7 @@
 import type { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
 
+import { REQUEST_ID_HEADER } from '../request-context/request-id.middleware';
+
 /**
  * Allows localhost during development and, when `BASE_DOMAIN` is set, the base domain
  * and any of its subdomains over HTTPS. Everything else is refused.
@@ -9,6 +11,8 @@ export function getCorsConfig(): CorsOptions {
 
   return {
     credentials: true,
+    // Browser code on another origin can read only the response headers listed here.
+    exposedHeaders: [REQUEST_ID_HEADER],
     origin: (origin, callback) => {
       // Same-origin / non-browser callers (curl, server-to-server) send no Origin header.
       if (!origin) {

@@ -58,6 +58,13 @@ grep across the component tree.
 The service layer deliberately does not catch: errors travel raw to the hooks, which
 own retry/caching/error-surface policy in one place.
 
+Every response, errors included, carries an `x-request-id` header: the service's ID
+for that request, which is the caller's own when it sent a usable one (1–128 letters,
+digits or `. _ : + / = -`). The service puts the same ID on every log line it writes
+for the request, so an error surface that shows it, or attaches it to a bug report,
+lets support find those lines. It holds for every endpoint, so the contracts do not
+repeat it.
+
 ## The sync rule — what keeps all of this honest
 
 `CLAUDE.md` § Frontend contracts are part of the plan binds the contract update to
