@@ -4,8 +4,14 @@
 #
 # Repo-wide `npm run format` reflows every file whose formatting has drifted,
 # which pollutes a feature PR with unrelated diffs and trips check-skill-sync on
-# BCs the task never meant to touch. This script scopes prettier/eslint --fix to:
-# files changed since the base ref, plus staged, unstaged and untracked files.
+# BCs the task never meant to touch. This script scopes prettier to: files
+# changed since the base ref, plus staged, unstaged and untracked files.
+#
+# Formatting only, never `eslint --fix`: the lint config's one formatting rule is
+# prettier itself, and every other fix rewrites code. One drops a type assertion
+# this repo's non-strict tsconfig calls unnecessary, which breaks a frontend
+# contract (docs/frontend/) compiled strictly. Lint problems fail the pre-push
+# hook instead, where the author fixes them knowingly.
 #
 # Usage:
 #   npm run format:changed              # base: base-ref in .claude/methodology.conf
@@ -43,5 +49,4 @@ fi
 
 echo "format-changed: formatting $(printf '%s\n' "$FILES" | wc -l | tr -d ' ') file(s) in scope"
 printf '%s\n' "$FILES" | xargs npx prettier --write --ignore-unknown
-printf '%s\n' "$FILES" | grep -E '\.ts$' | xargs -r npx eslint --fix || true
 echo "format-changed: done — out-of-scope files untouched"
