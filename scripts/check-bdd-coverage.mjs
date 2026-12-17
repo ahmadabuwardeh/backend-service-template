@@ -9,13 +9,15 @@
  * are the `*.spec.ts` files under those paths (plus any `<area>.tests = <prefix>` map
  * line, for a codebase that keeps tests apart from code) and the e2e specs named after
  * it (`test/<area>.e2e-spec.ts`, `test/<area>-*.e2e-spec.ts` unless a longer area name
- * fits, `test/<area>/`).
+ * fits, `test/<area>/`). In them, a test is an `it` or `test` call, `.each` forms
+ * included, with a literal title.
  *
  *   1. Coverage, by scenario ID (scripts/lib/scenarios.mjs). Each scenario's title
  *      starts with its ID — `Scenario: [ANN-03] A window that ends before it starts is
  *      rejected` — and so does the title of every test that asserts it, in whatever
  *      layer the test lives: `it('[ANN-03] create should throw BadRequest when …')`. A
- *      scenario is covered when at least one of the area's tests carries its ID. The
+ *      scenario is covered when at least one of the area's tests carries its ID and
+ *      asserts it; a skipped, todo or failing test covers nothing. The
  *      check also fails on a scenario without an ID, an ID used twice, an area whose
  *      IDs mix prefixes or share one with another area, a test carrying an ID that no
  *      scenario has (a removed scenario's leftover, or a typo), and a leftover
@@ -44,6 +46,7 @@
 
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import ts from 'typescript';
 import {
   idPrefixOf,
   readSignOff,
@@ -133,14 +136,70 @@ function e2eAreaOf(file) {
   return fits.sort((a, b) => b.length - a.length)[0] ?? null;
 }
 
-/** Every it('...') in the files, with the scenario IDs its title starts with. */
+/** Functions that declare a test, Jest's focused and skipped aliases included. */
+const TEST_FUNCTIONS = new Set(['it', 'test', 'fit', 'xit', 'xtest']);
+
+/**
+ * Names that make a test assert nothing about the behaviour: it is skipped, a
+ * placeholder, or passes only when its assertion fails. `.only` is not one: the test
+ * runs, and /diff-cleanup removes strays.
+ */
+const NOT_ASSERTING = new Set(['xit', 'xtest', 'skip', 'todo', 'failing']);
+
+/** `it.only.each` → ['it', 'only', 'each']; null for anything but a chain of names. */
+function nameChainOf(node) {
+  if (ts.isIdentifier(node)) return [node.text];
+  if (!ts.isPropertyAccessExpression(node)) return null;
+  const head = nameChainOf(node.expression);
+  return head && [...head, node.name.text];
+}
+
+/** A test's title, when it is a string or template literal. */
+function literalTitleOf(node, source) {
+  if (!node) return null;
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+  if (ts.isTemplateExpression(node)) return node.getText(source).slice(1, -1);
+  return null;
+}
+
+/**
+ * The test a call declares, or null: `it('…')`, `test('…')` and their modifiers, or
+ * `it.each(table)('…')` and ``it.each`table`('…')``, where the title is the outer call's.
+ */
+function testOf(call, source) {
+  const inner = call.expression;
+  const viaEach = ts.isCallExpression(inner) || ts.isTaggedTemplateExpression(inner);
+  const callee = ts.isCallExpression(inner)
+    ? inner.expression
+    : ts.isTaggedTemplateExpression(inner)
+      ? inner.tag
+      : inner;
+  const chain = nameChainOf(callee);
+  if (!chain || !TEST_FUNCTIONS.has(chain[0]) || viaEach !== (chain.at(-1) === 'each')) {
+    return null;
+  }
+  const title = literalTitleOf(call.arguments[0], source);
+  if (title === null) return null;
+  return { title, asserts: !chain.some((name) => NOT_ASSERTING.has(name)) };
+}
+
+/**
+ * Every test in the files, with the scenario IDs its title starts with. The files are
+ * parsed rather than pattern-matched, so a commented-out test, a title inside a string
+ * and a regex's `.test()` are not tests.
+ */
 function testsIn(files) {
   const tests = [];
   for (const file of files) {
-    const source = readFileSync(file, 'utf8');
-    for (const m of source.matchAll(/\bit\(\s*(['"`])((?:\\.|(?!\1).)*)\1/gs)) {
-      tests.push({ file, title: m[2], ids: testIdsOf(m[2]) });
-    }
+    const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest);
+    const visit = (node) => {
+      if (ts.isCallExpression(node)) {
+        const test = testOf(node, source);
+        if (test) tests.push({ file, ...test, ids: testIdsOf(test.title) });
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
   }
   return tests;
 }
@@ -246,12 +305,15 @@ for (const area of areas) {
 
     let covered = 0;
     for (const [id, scenario] of byId) {
-      if (carriers.has(id)) {
+      const carrying = carriers.get(id) ?? [];
+      if (carrying.some((test) => test.asserts)) {
         covered++;
       } else {
         problems.push(
-          `UNCOVERED [${id}] (line ${scenario.line}): "${scenario.title}" — no test title in ` +
-            `this area starts with [${id}]`,
+          `UNCOVERED [${id}] (line ${scenario.line}): "${scenario.title}" — ` +
+            (carrying.length > 0
+              ? `the only tests starting with [${id}] are skipped, todo or expected to fail`
+              : `no test title in this area starts with [${id}]`),
         );
       }
     }
