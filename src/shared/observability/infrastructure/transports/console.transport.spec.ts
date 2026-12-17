@@ -18,6 +18,7 @@ describe('ConsoleTransport', () => {
   let warnSpy: jest.SpyInstance;
   let debugSpy: jest.SpyInstance;
   let verboseSpy: jest.SpyInstance;
+  let fatalSpy: jest.SpyInstance;
 
   beforeEach(() => {
     transport = new ConsoleTransport();
@@ -26,6 +27,7 @@ describe('ConsoleTransport', () => {
     warnSpy = jest.spyOn(ConsoleLogger.prototype, 'warn').mockImplementation(() => undefined);
     debugSpy = jest.spyOn(ConsoleLogger.prototype, 'debug').mockImplementation(() => undefined);
     verboseSpy = jest.spyOn(ConsoleLogger.prototype, 'verbose').mockImplementation(() => undefined);
+    fatalSpy = jest.spyOn(ConsoleLogger.prototype, 'fatal').mockImplementation(() => undefined);
   });
 
   afterEach(() => {
@@ -70,6 +72,25 @@ describe('ConsoleTransport', () => {
 
     // Assert
     expect(verboseSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('send should write through the fatal channel when the level is FATAL', () => {
+    // Act
+    transport.send(entry({ level: LogLevel.FATAL, context: 'Ctx' }));
+
+    // Assert
+    expect(fatalSpy).toHaveBeenCalledWith('message', 'Ctx');
+  });
+
+  it('send should print the stack under the message when a FATAL entry has one', () => {
+    // Arrange — only ConsoleLogger's error channel prints a stack of its own
+    const stack = 'Error: database unreachable\n    at bootstrap (main.ts:16:3)';
+
+    // Act
+    transport.send(entry({ level: LogLevel.FATAL, stack }));
+
+    // Assert
+    expect(fatalSpy).toHaveBeenCalledWith(`message\n${stack}`, '');
   });
 
   it('send should append serialised meta to the message when meta is present', () => {

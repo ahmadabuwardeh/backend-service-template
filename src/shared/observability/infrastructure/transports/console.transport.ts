@@ -18,22 +18,27 @@ export class ConsoleTransport implements LogTransport {
     // ConsoleLogger takes a trailing string as the context and prints any other trailing
     // argument, undefined included, as one more message: a missing context goes in as ''.
     const context = entry.context ?? '';
+    // Only ConsoleLogger's error channel prints a stack, so the others show it under the message.
+    const withStack = entry.stack ? `${message}\n${entry.stack}` : message;
 
     switch (entry.level) {
+      case LogLevel.FATAL:
+        this.logger.fatal(withStack, context);
+        break;
       case LogLevel.ERROR:
         this.logger.error(message, entry.stack, context);
         break;
       case LogLevel.WARN:
-        this.logger.warn(message, context);
+        this.logger.warn(withStack, context);
         break;
       case LogLevel.DEBUG:
-        this.logger.debug(message, context);
+        this.logger.debug(withStack, context);
         break;
       case LogLevel.VERBOSE:
-        this.logger.verbose(message, context);
+        this.logger.verbose(withStack, context);
         break;
       default:
-        this.logger.log(message, context);
+        this.logger.log(withStack, context);
     }
   }
 }

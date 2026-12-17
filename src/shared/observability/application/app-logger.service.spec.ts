@@ -1,3 +1,5 @@
+import { parse } from 'node:querystring';
+
 import { Logger } from '@nestjs/common';
 
 import { AppLoggerService } from './app-logger.service';
@@ -153,6 +155,24 @@ describe('AppLoggerService', () => {
       );
     });
 
+    it("fatal should carry the Error's stack and the context when a Logger logs a fatal Error", () => {
+      // Arrange
+      const failure = new Error('database unreachable');
+
+      // Act
+      new Logger('Bootstrap').fatal(failure);
+
+      // Assert
+      expect(transport.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          level: LogLevel.FATAL,
+          message: 'database unreachable',
+          stack: failure.stack,
+          context: 'Bootstrap',
+        }),
+      );
+    });
+
     it('log should carry the context when a Logger with a context logs a message', () => {
       // Act
       new Logger('RoutesResolver').log('routes mapped');
@@ -164,6 +184,115 @@ describe('AppLoggerService', () => {
           message: 'routes mapped',
           context: 'RoutesResolver',
         }),
+      );
+    });
+
+    it('log should put a plain object in meta and keep the context when a Logger passes one', () => {
+      // Act — a Logger puts its context last, after the extra arguments
+      new Logger('Orders').log('Order placed', { orderId: 'o-1' });
+
+      // Assert
+      expect(transport.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: 'Order placed',
+          context: 'Orders',
+          meta: { orderId: 'o-1' },
+        }),
+      );
+    });
+
+    it('log should put a null-prototype object in meta when a Logger passes one', () => {
+      // Arrange — the kind of object Express's default query parser builds for req.query
+      const query = parse('q=tea');
+
+      // Act
+      new Logger('Search').log('Searching', query);
+
+      // Assert
+      expect(transport.send).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Searching', context: 'Search', meta: { q: 'tea' } }),
+      );
+    });
+
+    it('warn should append other extra arguments to the message when a Logger passes them', () => {
+      // Act
+      new Logger('Orders').warn('Retrying order', 'o-1', 3);
+
+      // Assert
+      expect(transport.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          level: LogLevel.WARN,
+          message: 'Retrying order o-1 3',
+          context: 'Orders',
+        }),
+      );
+    });
+
+    it('warn should read a string with stack frames as the stack when a Logger passes one', () => {
+      // Arrange
+      const stack = 'Error: card declined\n    at charge (payments.service.ts:12:9)';
+
+      // Act
+      new Logger('Payments').warn('Retrying payment', stack);
+
+      // Assert
+      expect(transport.send).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Retrying payment', stack, context: 'Payments' }),
+      );
+    });
+
+    it('error should read the stack, meta and context by type when a Logger passes extra arguments', () => {
+      // Arrange
+      const stack = 'Error: card declined\n    at charge (payments.service.ts:12:9)';
+
+      // Act
+      new Logger('Payments').error('Charge failed', stack, { orderId: 'o-1' });
+
+      // Assert
+      expect(transport.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: 'Charge failed',
+          stack,
+          context: 'Payments',
+          meta: { orderId: 'o-1' },
+        }),
+      );
+    });
+
+    it('error should read a string without stack frames as the context when Logger.error is given no context', () => {
+      // Act — the static Logger.error(message, stackOrContext) form
+      Logger.error('Payment failed', 'Payments');
+
+      // Assert
+      expect(transport.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: 'Payment failed',
+          context: 'Payments',
+          stack: undefined,
+        }),
+      );
+    });
+
+    it('error should read a string with stack frames as the stack when Logger.error is given no context', () => {
+      // Arrange
+      const stack = 'Error: card declined\n    at charge (payments.service.ts:12:9)';
+
+      // Act
+      Logger.error('Payment failed', stack);
+
+      // Assert
+      expect(transport.send).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Payment failed', stack, context: undefined }),
+      );
+    });
+
+    it('log should write a message that is not a string as text when a Logger logs one', () => {
+      // Act
+      new Logger('Orders').log({ orderId: 'o-1' });
+
+      // Assert
+      expect(transport.send).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "{ orderId: 'o-1' }", context: 'Orders' }),
       );
     });
   });
